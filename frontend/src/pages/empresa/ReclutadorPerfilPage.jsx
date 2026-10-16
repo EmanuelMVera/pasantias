@@ -23,6 +23,7 @@ import Avatar from '../../components/Avatar/Avatar';
 import Card from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
 import Icon from '../../components/ui/Icon';
+import BackButton from '../../components/ui/BackButton';
 import styles from './ReclutadorPerfilPage.module.css';
 import { formatearTelefonoParaVista } from '../../utils/formatos';
 
@@ -56,9 +57,7 @@ export default function ReclutadorPerfilPage() {
   if (!idValido) return <Navigate to="/" replace />;
 
   const volver = (
-    <button type="button" className={`btn-back ${styles.volver}`} onClick={() => navigate(-1)}>
-      <Icon name="arrowLeft" size={16} /> Volver
-    </button>
+    <BackButton onClick={() => navigate(-1)} className={styles.volver} />
   );
 
   const actual = resultado?.id === usuarioId ? resultado : null;
@@ -87,7 +86,7 @@ export default function ReclutadorPerfilPage() {
 
       <Card as="section" className={styles.ficha} aria-labelledby="reclutador-nombre">
         <div className={styles.cabecera}>
-          <Avatar src={perfil.fotoPerfil} nombre={perfil.nombre} apellido={perfil.apellido} size={96} />
+          <Avatar src={perfil.fotoPerfil} nombre={perfil.nombre} apellido={perfil.apellido} size="profile" />
           <div className={styles.identidad}>
             <h1 id="reclutador-nombre" className={styles.nombre}>{nombre}</h1>
             <span className="badge badge-tone-blue">Reclutador</span>

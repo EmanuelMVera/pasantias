@@ -259,24 +259,6 @@ select { cursor: pointer; }
 .btn-ok:disabled:hover { background: var(--success-soft); color: var(--success-text); }
 .btn-danger:disabled:hover { background: var(--danger-soft); color: var(--danger-text); }
 
-.btn-back {
-  background: transparent;
-  border: 1.5px solid var(--border);
-  color: var(--text-muted);
-  border-radius: var(--radius);
-  padding: 0.4rem 0.9rem;
-  font-size: 0.88rem;
-  cursor: pointer;
-  margin-bottom: 1.5rem;
-  transition: border-color 0.2s, color 0.2s;
-  font-family: var(--font-primary);
-}
-
-.btn-back:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
 /* Anillo de foco visible y consistente para todos los botones de clase global.
    Solo aparece con navegación por teclado (:focus-visible), no al hacer click. */
 .btn-primary:focus-visible,
@@ -284,8 +266,7 @@ select { cursor: pointer; }
 .btn-small:focus-visible,
 .btn-warn:focus-visible,
 .btn-ok:focus-visible,
-.btn-danger:focus-visible,
-.btn-back:focus-visible {
+.btn-danger:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }

@@ -19,7 +19,6 @@ const CLASES = {
   warn: 'btn-warn',
   ok: 'btn-ok',
   danger: 'btn-danger',
-  back: 'btn-back',
 };
 
 export default function Button({

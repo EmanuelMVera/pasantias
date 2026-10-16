@@ -11,8 +11,7 @@ export default function BurbujaMensaje({ mensaje, esMio }) {
           nombre={mensaje.emisor?.nombre}
           apellido={mensaje.emisor?.apellido}
           src={mensaje.emisor?.fotoPerfil}
-          size={30}
-          style={{ fontWeight: 800, fontSize: 30 * 0.38 }}
+          size={32}
         />
       )}
       <div className={`${styles.burbuja} ${esMio ? styles.burbujaMia : styles.burbujaSuya}`}>

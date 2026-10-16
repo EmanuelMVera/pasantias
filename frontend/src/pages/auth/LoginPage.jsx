@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { getRutaInicio } from '../../utils/rutas';
 import { demoService } from '../../services/demo.service';
+import AuthShell from '../../components/AuthShell/AuthShell';
+import Icon from '../../components/ui/Icon';
 import styles from './LoginPage.module.css';
 
 export default function LoginPage() {
@@ -27,11 +29,6 @@ export default function LoginPage() {
       }));
     }
   }, []);
-
-  //Nuevo Abril
-  const handleBack = () => {
-    navigate("/");
-  }
 
   // Credenciales de demo para la presentación. Al hacer clic se autocompleta
   // el formulario (misma contraseña para las 3 cuentas del escenario demo).
@@ -61,9 +58,6 @@ export default function LoginPage() {
     setError('');
   };
 
-  // const handleChange = (e) =>
-  //   setForm({ ...form, [e.target.name]: e.target.value });
-  //Modificacion Abril
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
@@ -96,181 +90,109 @@ export default function LoginPage() {
   };
 
   return (
-    <>
-      <div className={styles.authLayout}>
-        {/* Top bar desktop */}
-        <header className={styles.authTopbar}>
-          <button
-            type="button"
-            className={styles.authBack}
-            onClick={handleBack}
-          >
-            <span className={styles.authBackIcon}>←</span>
-            <span>volver</span>
-          </button>
-
-          <img
-            src="/logo1-itb.png"
-            alt="Instituto Tecnológico Beltrán"
-            className={styles.authTopLogo}
+    <AuthShell backTo="/" backLabel="Volver al inicio" title="Iniciar sesión" description="Accedé a tu cuenta">
+      <form onSubmit={handleSubmit} className={styles.authForm}>
+        <div className="form-group">
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={handleChange}
+            aria-describedby={error ? 'login-error' : undefined}
+            required
           />
-        </header>
+        </div>
 
-        <main className={`${styles.authContainer} ${styles.authContainer}`}>
-          <div className={`${styles.authCard} ${styles.authCardWireframe}`}>
-            {/* Logo mobile */}
-            <img
-              src="/logo1-itb.png"
-              alt="Instituto Tecnológico Beltrán"
-              className={styles.authLogoMobile}
+        <div className="form-group">
+          <label htmlFor="password">Contraseña</label>
+          <div className={styles.passwordInputWrapper}>
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              name="password"
+              autoComplete="current-password"
+              value={form.password}
+              onChange={handleChange}
+              aria-describedby={error ? 'login-error' : undefined}
+              required
             />
-
-            <div className={styles.authHeader}>
-              <h1 className={styles.authSubtitle}>Inicia Sesión</h1>
-              <p className={styles.authDesc}>Accedé a tu cuenta</p>
-              <div className={styles.authDivider} />
-            </div>
-
-            <form
-              onSubmit={handleSubmit}
-              className={styles.authForm}
+            <button
+              type="button"
+              className={styles.passwordToggle}
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             >
-              <div className="form-group">
-                <label htmlFor="email">Email</label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="password">Contraseña</label>
-
-                <div className={styles.passwordInputWrapper}>
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    name="password"
-                    value={form.password}
-                    onChange={handleChange}
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    className={styles.passwordToggle}
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={
-                      showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
-                    }
-                  >
-                    {showPassword ? (
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C7 20 2.73 16.89 1 12c.92-2.6 2.63-4.8 4.86-6.32" />
-                        <path d="M10.58 10.58a2 2 0 1 0 2.83 2.83" />
-                        <path d="M1 1l22 22" />
-                        <path d="M9.88 4.24A10.94 10.94 0 0 1 12 4c5 0 9.27 3.11 11 8a11.05 11.05 0 0 1-3.17 4.59" />
-                      </svg>
-                    ) : (
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" />
-                        <circle cx="12" cy="12" r="3" />
-                      </svg>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div className={styles.authOptions}>
-                <label className={styles.rememberCheckbox}>
-                  <input
-                    type="checkbox"
-                    name="remember"
-                    checked={form.remember}
-                    onChange={handleChange}
-                  />
-                  <span>Recordarme</span>
-                </label>
-
-                <Link
-                  to="/forgot-password"
-                  className={styles.forgotLink}
-                >
-                  ¿Olvidaste tu contraseña?
-                </Link>
-              </div>
-
-              {error && <p className="error-msg">{error}</p>}
-
-              <button
-                type="submit"
-                className={`btn-primary ${styles.authSubmit}`}
-                disabled={loading}
-              >
-                {loading ? 'Ingresando...' : 'INGRESAR'}
-              </button>
-            </form>
-
-            <div className={`${styles.authDivider} ${styles.authDividerBottom}`} />
-
-            <p className={`${styles.authLink} ${styles.authRegister}`}>
-              ¿No tenés cuenta?{' '}
-              <Link to="/registro-empresa">
-                Registrarse
-              </Link>
-            </p>
-
-            {/* Cuadro de credenciales para la demo / presentación — solo se
-                muestra si el escenario está realmente cargado en esta base. */}
-            {demoInfo.enabled && demoInfo.accounts.length > 0 && (
-              <div className={styles.demoBox}>
-                <p className={styles.demoBoxTitle}>Cuentas de demo</p>
-                <ul className={styles.demoList}>
-                  {demoInfo.accounts.map((c) => (
-                    <li key={c.email}>
-                      <button
-                        type="button"
-                        className={styles.demoItem}
-                        onClick={() => usarCuentaDemo(c.email)}
-                        title="Usar esta cuenta"
-                      >
-                        <span className={styles.demoRol}>{c.rol}</span>
-                        <span className={styles.demoEmail}>{c.email}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <p className={styles.demoBoxHint}>
-                  Contraseña para las 3: <code>{DEMO_PASSWORD}</code>
-                </p>
-                <p className={styles.demoBoxHint}>
-                  Estas cuentas contienen datos ficticios para recorrer los distintos roles.
-                </p>
-              </div>
-            )}
+              <Icon name={showPassword ? 'eyeOff' : 'eye'} size={20} />
+            </button>
           </div>
-        </main>
-      </div>
-    </>
+        </div>
+
+        <div className={styles.authOptions}>
+          <label className={styles.rememberCheckbox}>
+            <input
+              type="checkbox"
+              name="remember"
+              checked={form.remember}
+              onChange={handleChange}
+            />
+            <span>Recordarme</span>
+          </label>
+
+          <Link to="/forgot-password" className={styles.forgotLink}>
+            ¿Olvidaste tu contraseña?
+          </Link>
+        </div>
+
+        {error && (
+          <p id="login-error" className={styles.authError} role="alert">
+            <Icon name="alert" size={16} /> {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          className={`btn-primary ${styles.authSubmit}`}
+          disabled={loading}
+        >
+          {loading ? 'Ingresando...' : 'Ingresar'}
+        </button>
+      </form>
+
+      <p className={styles.authLink}>
+        ¿No tenés cuenta? <Link to="/registro-empresa">Registrar empresa</Link>
+      </p>
+
+      {/* Acceso de demostración — secundario y plegado; solo se muestra si el
+          escenario está realmente cargado en esta base. */}
+      {demoInfo.enabled && demoInfo.accounts.length > 0 && (
+        <details className={styles.demoBox}>
+          <summary className={styles.demoSummary}>
+            Acceso de demostración
+            <span className={styles.demoChevron} aria-hidden="true"><Icon name="chevronDown" size={16} /></span>
+          </summary>
+          <ul className={styles.demoList}>
+            {demoInfo.accounts.map((c) => (
+              <li key={c.email}>
+                <button
+                  type="button"
+                  className={styles.demoItem}
+                  onClick={() => usarCuentaDemo(c.email)}
+                  title="Usar esta cuenta"
+                >
+                  <span className={styles.demoRol}>{c.rol}</span>
+                  <span className={styles.demoEmail}>{c.email}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.demoBoxHint}>
+            Contraseña para las 3: <code>{DEMO_PASSWORD}</code>. Datos ficticios para recorrer los distintos roles.
+          </p>
+        </details>
+      )}
+    </AuthShell>
   );
 }

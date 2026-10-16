@@ -1,3 +1,4 @@
+import Icon from '../ui/Icon';
 import styles from './Composer.module.css';
 
 /**
@@ -18,7 +19,7 @@ export default function Composer({
     <>
       {soloLectura && (
         <div className={styles.avisoLectura}>
-          🔒 {motivoSoloLectura || 'Esta conversación pertenece a un proceso de selección finalizado.'}
+          <Icon name="lock" size={16} /> {motivoSoloLectura || 'Esta conversación pertenece a un proceso de selección finalizado.'}
         </div>
       )}
 
@@ -40,7 +41,7 @@ export default function Composer({
           disabled={enviando || soloLectura || !valor.trim()}
           aria-label="Enviar mensaje"
         >
-          {enviando ? '…' : '➤'}
+          {enviando ? '…' : <Icon name="send" size={20} />}
         </button>
       </form>
     </>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { userService } from '../../services/user.service';
 import { useAuth } from '../../hooks/useAuth';
+import Avatar from '../Avatar/Avatar';
 
 /**
  * Uploader de foto de perfil (se renderiza dentro de "Redes y Portfolio").
@@ -12,7 +13,7 @@ import { useAuth } from '../../hooks/useAuth';
  * el % de completitud).
  */
 export default function FotoPerfilUpload({ fotoInicial, onMensaje, onFotoActualizada }) {
-  const { actualizarUsuario } = useAuth();
+  const { usuario, actualizarUsuario } = useAuth();
   const [fotoFile, setFotoFile] = useState(null);
   const [subiendoFoto, setSubiendoFoto] = useState(false);
   const [fotoPreview, setFotoPreview] = useState(fotoInicial || '');
@@ -49,19 +50,16 @@ export default function FotoPerfilUpload({ fotoInicial, onMensaje, onFotoActuali
   return (
     <div className="form-group">
       <label htmlFor="foto-file">Foto de perfil</label>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-        {fotoPreview && (
-          <img
-            key={fotoPreview}
-            src={fotoPreview}
-            alt="Foto de perfil"
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-            style={{
-              width: 72, height: 72, borderRadius: '50%',
-              objectFit: 'cover', border: '2px solid var(--border)',
-            }}
-          />
-        )}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+        {/* Misma escala que el resto de los perfiles; sin foto (o si la URL
+            falla) muestra las iniciales en vez de ocultarse. */}
+        <Avatar
+          key={fotoPreview || 'sin-foto'}
+          src={fotoPreview || null}
+          nombre={usuario?.nombre}
+          apellido={usuario?.apellido}
+          size={96}
+        />
         <input id="foto-file" type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFotoChange} style={{ maxWidth: '100%' }} />
         <button
           type="button"

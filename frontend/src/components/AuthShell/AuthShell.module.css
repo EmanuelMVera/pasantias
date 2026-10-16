@@ -1,0 +1,72 @@
+/* ── Marco de autenticación ──────────────────────────────────────────────── */
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #e9f0f7 0%, var(--app-bg) 55%);
+}
+
+.topbar {
+  min-height: var(--chrome-min-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3, 0.75rem);
+  padding: 0 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+}
+
+.card {
+  width: 100%;
+  max-width: var(--maxw-card);
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 2rem 2rem 2.2rem;
+  box-shadow: var(--shadow-sm);
+  animation: fadeIn 0.3s ease;
+}
+
+.header {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.description {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 768px) {
+  .topbar { padding: 0 16px; }
+  .main { padding: 1.5rem 16px 2rem; align-items: flex-start; }
+  .card { padding: 1.5rem 1.25rem 1.75rem; }
+  .title { font-size: 1.45rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+}

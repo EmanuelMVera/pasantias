@@ -78,7 +78,7 @@
 }
 
 .infoIcon {
-  font-size: 1rem;
+  display: inline-flex;
   flex-shrink: 0;
   margin-top: 0.05rem;
 }
@@ -328,8 +328,15 @@
 }
 
 .successIcon {
-  font-size: 3.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
   margin-bottom: 1rem;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success-text);
 }
 
 .successTitle {

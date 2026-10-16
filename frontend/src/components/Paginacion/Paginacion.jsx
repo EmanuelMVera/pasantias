@@ -10,6 +10,7 @@
  *   <Paginacion pagination={pagination} onPageChange={(p) => cargar(p)} />
  */
 
+import Icon from '../ui/Icon';
 import styles from './Paginacion.module.css';
 
 export default function Paginacion({ pagination, onPageChange }) {
@@ -28,7 +29,7 @@ export default function Paginacion({ pagination, onPageChange }) {
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
       >
-        ← Anterior
+        <Icon name="arrowLeft" size={16} /> Anterior
       </button>
 
       <span className={styles.info}>
@@ -42,7 +43,7 @@ export default function Paginacion({ pagination, onPageChange }) {
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
       >
-        Siguiente →
+        Siguiente <Icon name="arrowRight" size={16} />
       </button>
     </div>
   );

@@ -180,7 +180,7 @@ export default function EquipoPage() {
 
   const filaReclutador = (m) => (
     <li key={m.id} className={`${styles.miembro} ${m.activo ? '' : styles.miembroSuspendido}`}>
-      <Avatar src={m.usuario?.fotoPerfil} nombre={m.usuario?.nombre} apellido={m.usuario?.apellido} size={42} />
+      <Avatar src={m.usuario?.fotoPerfil} nombre={m.usuario?.nombre} apellido={m.usuario?.apellido} size="chat" />
       <div className={styles.miembroInfo}>
         <span className={styles.miembroNombre}>{nombreDe(m)}</span>
         <span className={styles.miembroDato}>{m.usuario?.email}</span>

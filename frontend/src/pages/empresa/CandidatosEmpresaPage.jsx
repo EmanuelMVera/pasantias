@@ -263,8 +263,7 @@ export default function CandidatosEmpresaPage() {
                           src={p.usuario?.fotoPerfil}
                           nombre={p.usuario?.nombre}
                           apellido={p.usuario?.apellido}
-                          size={34}
-                          style={{ fontSize: '0.85rem' }}
+                          size={40}
                         />
                         {p.usuario?.id ? (
                           <Link to={`/perfil/${p.usuario.id}`} className={styles.linkPerfil}>

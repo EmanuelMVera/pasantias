@@ -1,123 +1,5 @@
-/* ── Layout Auth ─────────────────────────────────────────────────────────── */
-.authLayout {
-  min-height: 100vh;
-  background: #f3f3f3;
-}
-
-.authTopbar {
-  min-height: 72px;
-  border-bottom: 1px solid #c7c7c7;
-  background: #f3f3f3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-}
-
-.authBack {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: transparent;
-  border: none;
-  color: #555;
-  font-family: var(--font-primary);
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-
-.authBack:hover {
-  color: #222;
-}
-
-.authBackIcon {
-  font-size: 1.7rem;
-  line-height: 1;
-}
-
-.authTopLogo {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 190px;
-  max-height: 56px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.authLogoMobile {
-  display: none;
-  width: auto;
-  height: auto;
-  max-width: 180px;
-  max-height: 54px;
-  object-fit: contain;
-  margin: 0 auto 1.5rem;
-}
-
-/* ── Contenedor principal ────────────────────────────────────────────────── */
-.authContainer {
-  min-height: calc(100vh - 54px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem 1.5rem;
-  background: linear-gradient(135deg, #2D3E50 0%, #0073AD 60%, #58ACFA 100%);
-}
-
-.authCard {
-  width: 100%;
-  animation: fadeIn 0.4s ease;
-}
-
-.authCardWireframe {
-  max-width: 460px;
-  background: #ffffff;
-  border: 1px solid #d9e1e8;
-  border-radius: 18px;
-  padding: 2rem 2rem 2.2rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
-}
-
-/* ── Encabezado ──────────────────────────────────────────────────────────── */
-.authHeader {
-  margin-bottom: 1.35rem;
-}
-
-.authTitle {
-  font-size: 1rem;
-  color: var(--primary);
-  text-align: center;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-.authSubtitle {
-  font-size: 2.05rem;
-  font-weight: 600;
-  text-align: center;
-  margin: 0;
-  color: var(--secondary);
-}
-
-.authDesc {
-  color: var(--text-muted);
-  font-size: 0.98rem;
-  text-align: center;
-  margin: 0.55rem 0 1rem;
-  line-height: 1.4;
-}
-
-.authDivider {
-  width: 100%;
-  height: 1px;
-  background: #8d8d8d;
-}
-
-.authDividerBottom {
-  margin-top: 1rem;
-}
+/* Estilos de formulario compartidos por Login, Recuperar y Restablecer
+   contraseña. El marco (marca, volver, fondo, card) vive en AuthShell. */
 
 /* ── Formulario ──────────────────────────────────────────────────────────── */
 .authForm {
@@ -128,10 +10,31 @@
 
 .authLink {
   text-align: center;
-  margin-top: 1.4rem;
-  color: var(--text-muted);
-  font-size: 0.95rem;
+  margin: 1.5rem 0 0;
+  color: var(--text-soft);
+  font-size: 0.92rem;
 }
+
+.authLink a {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Error cerca del formulario: aviso suave, no banner. */
+.authError {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.authError svg { flex-shrink: 0; margin-top: 1px; }
 
 /* ── Password toggle ─────────────────────────────────────────────────────── */
 .passwordInputWrapper {
@@ -145,23 +48,41 @@
 .passwordToggle {
   position: absolute;
   top: 50%;
-  right: 0.85rem;
+  right: 0.35rem;
   transform: translateY(-50%);
   border: none;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: #666;
+  color: var(--text-soft);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
 }
 
-.passwordToggle svg {
-  width: 24px;
-  height: 24px;
+.passwordToggle:hover { color: var(--text-strong); }
+
+/* Indicador de fortaleza (restablecer contraseña) */
+.fuerza {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.fuerzaBarra {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+}
+
+.fuerzaLabel {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  white-space: nowrap;
 }
 
 /* ── Opciones (recordarme / olvidé contraseña) ───────────────────────────── */
@@ -169,15 +90,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
 }
 
 .rememberCheckbox {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-size: 0.95rem;
-  color: #2f3b46;
+  min-height: 40px;
+  font-size: 0.92rem;
+  color: var(--text-strong);
   cursor: pointer;
 }
 
@@ -186,15 +109,12 @@
   height: 18px;
   margin: 0;
   padding: 0;
-  border: 1.5px solid #7d8790;
-  border-radius: 3px;
-  background: #fff;
   flex: 0 0 auto;
   accent-color: var(--primary);
 }
 
 .forgotLink {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: var(--primary);
   font-weight: 600;
 }
@@ -204,37 +124,73 @@
   margin-top: 0.25rem;
 }
 
-/* ── Registro ────────────────────────────────────────────────────────────── */
-.authRegister,
-.authRegister a {
-  color: #4f5d6b;
+/* ── Estado de resultado (correo enviado / contraseña restablecida) ──────── */
+.resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: center;
 }
 
-.authRegister a {
+.resultadoIcono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.resultadoIconoInfo { background: var(--info-soft); color: var(--info-text); }
+.resultadoIconoOk   { background: var(--success-soft); color: var(--success-text); }
+
+.resultadoTitulo {
+  margin: 0;
+  font-size: 1.05rem;
   font-weight: 700;
+  color: var(--text-strong);
 }
 
-/* ── Cuadro de cuentas demo (presentación) ───────────────────────────────── */
+.resultadoTexto {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.resultadoAccion { margin-top: 0.5rem; }
+
+/* ── Acceso de demostración (secundario, plegable) ───────────────────────── */
 .demoBox {
-  margin-top: 1.4rem;
-  padding: 0.9rem 1rem 1rem;
-  border: 1px dashed #b8c4d0;
-  border-radius: 12px;
-  background: #f6f9fc;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 1rem;
 }
 
-.demoBoxTitle {
-  margin: 0 0 0.6rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: #5b6b7b;
+.demoSummary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius-sm);
 }
+
+.demoSummary::-webkit-details-marker { display: none; }
+.demoSummary:hover { color: var(--text-strong); }
+
+.demoChevron { display: inline-flex; transition: transform 0.15s; }
+.demoBox[open] .demoChevron { transform: rotate(180deg); }
 
 .demoList {
   list-style: none;
-  margin: 0;
+  margin: 0.5rem 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -243,14 +199,15 @@
 
 .demoItem {
   width: 100%;
+  min-height: 44px;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid #dde5ec;
-  border-radius: 8px;
-  background: #fff;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
   cursor: pointer;
   text-align: left;
   font-family: var(--font-primary);
@@ -259,73 +216,33 @@
 
 .demoItem:hover {
   border-color: var(--primary);
-  background: #eef5fb;
+  background: var(--surface-hover);
 }
 
 .demoRol {
-  font-size: 0.82rem;
-  color: #5b6b7b;
+  font-size: 0.8rem;
+  color: var(--text-soft);
   flex-shrink: 0;
 }
 
 .demoEmail {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  color: var(--secondary);
+  color: var(--text-strong);
   word-break: break-all;
+  text-align: right;
 }
 
 .demoBoxHint {
-  margin: 0.7rem 0 0;
-  font-size: 0.82rem;
-  color: #5b6b7b;
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-soft);
 }
 
 .demoBoxHint code {
-  background: #e6edf4;
+  background: var(--neutral-soft);
   padding: 0.1rem 0.4rem;
   border-radius: 4px;
-  font-size: 0.85rem;
-  color: #2f3b46;
-}
-
-/* ── Animación ───────────────────────────────────────────────────────────── */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: none; }
-}
-
-/* ── Responsive ──────────────────────────────────────────────────────────── */
-@media (max-width: 768px) {
-  .authTopbar {
-    display: none;
-  }
-
-  .authContainer {
-    padding: 2rem 1rem;
-  }
-
-  .authCardWireframe {
-    max-width: 100%;
-    padding: 1.5rem 1.25rem 1.8rem;
-    border-radius: 16px;
-  }
-
-  .authLogoMobile {
-    display: block;
-  }
-
-  .authSubtitle {
-    font-size: 1.85rem;
-  }
-
-  .authDesc {
-    font-size: 1rem;
-  }
-
-  .authOptions {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.7rem;
-  }
+  font-size: 0.82rem;
+  color: var(--text-strong);
 }

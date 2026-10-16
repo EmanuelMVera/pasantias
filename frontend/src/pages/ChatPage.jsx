@@ -34,6 +34,7 @@ import ChatHeader from '../components/ChatHeader/ChatHeader';
 import BurbujaMensaje from '../components/BurbujaMensaje/BurbujaMensaje';
 import Composer from '../components/Composer/Composer';
 import NuevoChatModal from '../components/NuevoChatModal/NuevoChatModal';
+import Icon from '../components/ui/Icon';
 import Toast from '../components/ui/Toast';
 import { useToast } from '../hooks/useToast';
 import styles from './ChatPage.module.css';
@@ -161,14 +162,14 @@ export default function ChatPage() {
         <main className={`${styles.chatMain} ${!convActivaId ? styles.chatMainHiddenMobile : ''}`}>
           {!convActivaId ? (
             <div className={styles.chatEmpty}>
-              <span>💬</span>
+              <span className={styles.chatEmptyIcon}><Icon name="message" size={26} /></span>
               <h3>Seleccioná una conversación</h3>
               <p>Elegí un contacto de la lista o iniciá un nuevo chat.</p>
               <button
                 className={styles.nuevoChatBtnEmpty}
                 onClick={() => setModalAbierto(true)}
               >
-                ✏️ Nuevo mensaje
+                <Icon name="edit" size={16} /> Nuevo mensaje
               </button>
             </div>
           ) : (
@@ -185,7 +186,7 @@ export default function ChatPage() {
                    sin relación habilitada, o relación revocada) — estado de
                    error explícito en vez de spinner infinito o pantalla en blanco. */
                 <div className={styles.chatEmpty}>
-                  <span>⚠️</span>
+                  <span className={styles.chatEmptyIcon}><Icon name="alert" size={26} /></span>
                   <h3>No se pudo abrir esta conversación</h3>
                   <p>{errorConv}</p>
                   <button

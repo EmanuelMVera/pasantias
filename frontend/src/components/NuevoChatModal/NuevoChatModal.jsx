@@ -7,10 +7,10 @@ import styles from './NuevoChatModal.module.css';
 
 /** Etiqueta de rol para el modal de búsqueda */
 const ROL_LABEL = {
-  alumno:   '🎓 Alumno',
-  egresado: '🏅 Egresado',
-  empresa:  '🏢 Empresa',
-  admin:    '⚙️ Admin',
+  alumno:   'Alumno',
+  egresado: 'Egresado',
+  empresa:  'Empresa',
+  admin:    'Admin',
 };
 
 /**
@@ -58,7 +58,7 @@ export default function NuevoChatModal({ onClose, onSeleccionar, soloEquipo = fa
 
   return (
     <Modal
-      title={soloEquipo ? 'Nuevo mensaje al equipo' : '✏️ Nuevo mensaje'}
+      title={soloEquipo ? 'Nuevo mensaje al equipo' : 'Nuevo mensaje'}
       onClose={onClose}
       style={{ display: 'flex', flexDirection: 'column', maxHeight: '80vh', overflow: 'hidden' }}
     >
@@ -98,7 +98,7 @@ export default function NuevoChatModal({ onClose, onSeleccionar, soloEquipo = fa
               tabIndex={0}
               onKeyDown={(e) => e.key === 'Enter' && onSeleccionar(u)}
             >
-              <Avatar {...displayAvatarProps(u)} size={40} />
+              <Avatar {...displayAvatarProps(u)} size="list" />
               <div className={styles.modalResultadoInfo}>
                 <strong>{displayNombre(u)}</strong>
                 <span>{u.email}</span>

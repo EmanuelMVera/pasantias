@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import Avatar from '../Avatar/Avatar';
+import Icon from '../ui/Icon';
 import { displayAvatarProps, displayEncabezado, perfilDestino } from '../../utils/chatDisplay';
 import styles from './ChatHeader.module.css';
 
@@ -18,16 +19,16 @@ export default function ChatHeader({ partnerActivo, loadingMensajes, onVolver })
   return (
     <div className={styles.chatHeader}>
       <button
+        type="button"
         className={styles.backBtn}
         onClick={onVolver}
         aria-label="Volver a conversaciones"
       >
-        ←
+        <Icon name="arrowLeft" size={22} />
       </button>
       <Avatar
         {...displayAvatarProps(partnerActivo)}
-        size={36}
-        style={{ fontWeight: 800, fontSize: 36 * 0.38 }}
+        size="chat"
       />
       <div className={styles.chatHeaderInfo}>
         <strong>
@@ -39,6 +40,7 @@ export default function ChatHeader({ partnerActivo, loadingMensajes, onVolver })
       </div>
       {perfil ? (
         <button
+          type="button"
           className={styles.verPerfilBtn}
           onClick={() => navigate(perfil.url)}
           title={perfil.label}
@@ -47,6 +49,7 @@ export default function ChatHeader({ partnerActivo, loadingMensajes, onVolver })
         </button>
       ) : (
         <button
+          type="button"
           className={styles.verPerfilBtn}
           disabled
           title="Perfil no disponible"

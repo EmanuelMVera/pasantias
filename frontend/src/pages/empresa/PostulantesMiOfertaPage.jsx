@@ -32,6 +32,7 @@ import ConfirmModal from '../../components/ui/ConfirmModal';
 import EmptyState from '../../components/ui/EmptyState';
 import Toast from '../../components/ui/Toast';
 import Icon from '../../components/ui/Icon';
+import BackButton from '../../components/ui/BackButton';
 import NotaInternaModal from '../../components/NotaInternaModal/NotaInternaModal';
 import HistorialPostulacionModal from '../../components/HistorialPostulacionModal/HistorialPostulacionModal';
 import { ESTADOS_HABILITAN_CHAT, getEstadoInfo, normalizarEstado } from '../../constants/postulacionEstados';
@@ -180,9 +181,7 @@ export default function PostulantesMiOfertaPage() {
     : { to: '/empresa/ofertas', label: 'Volver a mis ofertas' };
 
   const enlaceVolver = (
-    <Link to={volver.to} className={styles.volver}>
-      <Icon name="arrowLeft" size={16} /> {volver.label}
-    </Link>
+    <BackButton to={volver.to} label={volver.label} className={styles.volver} />
   );
 
   // Sin acceso (otro reclutador es el responsable, o la oferta no tiene uno).
@@ -324,7 +323,7 @@ export default function PostulantesMiOfertaPage() {
                     src={perfil.fotoPerfil ?? p.usuario?.fotoPerfil}
                     nombre={p.usuario?.nombre}
                     apellido={p.usuario?.apellido}
-                    size={48}
+                    size="card"
                   />
                   <div className={styles.candidatoInfo}>
                     <span className={styles.candidatoNombre}>{nombre}</span>

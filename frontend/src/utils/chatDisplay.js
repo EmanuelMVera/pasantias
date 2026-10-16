@@ -17,12 +17,15 @@ export function displayNombre(usuario) {
   return nombre;
 }
 
+const ROL_PERSONA = { alumno: 'Alumno', egresado: 'Egresado' };
+
 const nombrePersona = (usuario) => `${usuario?.nombre ?? ''} ${usuario?.apellido ?? ''}`.trim();
 
 /**
  * Título y subtítulo del interlocutor para el encabezado de la conversación:
  *   admin_empresa → "Delta Innovación IT" / "Responsable: Carolina Méndez"
  *   reclutador    → "Diego Herrera" / "Reclutador · Delta Innovación IT"
+ *   alumno/egr.   → "Peter Parker" / "Alumno · peter@…"
  *   resto         → nombre / email (si vino)
  */
 export function displayEncabezado(usuario) {
@@ -36,7 +39,9 @@ export function displayEncabezado(usuario) {
       subtitulo: usuario?.razonSocial ? `Reclutador · ${usuario.razonSocial}` : 'Reclutador',
     };
   }
-  return { titulo: persona || 'Usuario', subtitulo: usuario?.email ?? '' };
+  const rol = ROL_PERSONA[usuario?.rol];
+  const subtitulo = [rol, usuario?.email].filter(Boolean).join(' · ');
+  return { titulo: persona || 'Usuario', subtitulo };
 }
 
 /**

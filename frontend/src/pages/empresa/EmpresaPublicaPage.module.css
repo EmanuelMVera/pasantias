@@ -55,7 +55,9 @@
 }
 
 .headerWeb {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   margin-top: 0.4rem;
   font-size: 0.85rem;
   color: var(--primary);
@@ -150,3 +152,9 @@ a.ofertaCard:hover {
     width: 100%;
   }
 }
+
+/* Acción "volver" (BackButton): alineada ópticamente con el contenido. */
+.volver { margin: 0 0 var(--space-4) -0.55rem; }
+
+/* Dato con ícono (ubicación, teléfono, web…) */
+.metaItem { display: inline-flex; align-items: center; gap: 0.3rem; }

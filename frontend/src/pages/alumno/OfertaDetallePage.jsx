@@ -22,6 +22,7 @@ import { postulacionService } from '../../services/postulacion.service';
 import Card from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
 import Icon from '../../components/ui/Icon';
+import BackButton from '../../components/ui/BackButton';
 import { ESTADOS_HABILITAN_CHAT, getEstadoInfo, normalizarEstado } from '../../constants/postulacionEstados';
 import { TIPO_PUESTO, formatFecha, modalidadLabel, plazoVencido, puestoBadge } from '../../utils/ofertaPresentacion';
 import styles from './OfertaDetallePage.module.css';
@@ -158,7 +159,7 @@ export default function OfertaDetallePage() {
     return () => { vigente = false; };
   }, [id]);
 
-  const volver = <button type="button" onClick={() => navigate(-1)} className="btn-back">← Volver</button>;
+  const volver = <BackButton onClick={() => navigate(-1)} className={styles.volver} />;
 
   if (estadoCarga === 'cargando') {
     return <div className="page-container"><p className="msg" role="status">Cargando oferta...</p></div>;

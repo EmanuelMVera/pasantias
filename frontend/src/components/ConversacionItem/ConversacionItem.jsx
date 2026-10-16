@@ -18,9 +18,11 @@ export default function ConversacionItem({ conv, activo, onClick }) {
     >
       <Avatar
         {...displayAvatarProps(conv.usuario)}
-        size={36}
-        color={activo ? '#fff' : 'var(--primary)'}
-        style={{ fontWeight: 800, fontSize: 36 * 0.38 }}
+        size="list"
+        // En la conversación activa (fondo primario) las iniciales van en un
+        // círculo translúcido: blanco sobre blanco quedaban invisibles.
+        color={activo ? 'rgba(255, 255, 255, 0.22)' : undefined}
+        style={activo ? { boxShadow: 'inset 0 0 0 2px rgba(255, 255, 255, 0.6)' } : undefined}
       />
       <div className={styles.convInfo}>
         <div className={styles.convNombreRow}>

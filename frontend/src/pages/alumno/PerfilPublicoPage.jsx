@@ -18,6 +18,8 @@ import Avatar from '../../components/Avatar/Avatar';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
+import BackButton from '../../components/ui/BackButton';
+import Icon from '../../components/ui/Icon';
 import styles from './PerfilPublicoPage.module.css';
 
 const DISPONIBILIDAD_LABEL = {
@@ -69,8 +71,8 @@ export default function PerfilPublicoPage() {
 
   if (error) return (
     <div className="page-container">
-      <button onClick={() => navigate(-1)} className="btn-back">← Volver</button>
-      <EmptyState icon="🔒" title={error} />
+      <BackButton onClick={() => navigate(-1)} className={styles.volver} />
+      <EmptyState iconName="lock" title={error} />
     </div>
   );
 
@@ -84,11 +86,11 @@ export default function PerfilPublicoPage() {
 
   return (
     <div className="page-container">
-      <button onClick={() => navigate(-1)} className="btn-back">← Volver</button>
+      <BackButton onClick={() => navigate(-1)} className={styles.volver} />
 
       {/* ── Header ── */}
       <div className={styles.header}>
-        <Avatar src={fotoSrc} nombre={data.nombre} apellido={data.apellido} size={80} />
+        <Avatar src={fotoSrc} nombre={data.nombre} apellido={data.apellido} size="profile" />
 
         <div className={styles.headerInfo}>
           <h1 className={styles.headerName}>{data.nombre} {data.apellido}</h1>
@@ -101,14 +103,14 @@ export default function PerfilPublicoPage() {
             )}
           </div>
           {data.ubicacion && (
-            <p className={styles.headerUbicacion}>📍 {data.ubicacion}</p>
+            <p className={styles.headerUbicacion}><Icon name="mapPin" size={15} /> {data.ubicacion}</p>
           )}
         </div>
 
         {puedeContactar && (
           <div className={styles.headerAcciones}>
             <Button variant="primary" onClick={() => navigate(`/chat/${usuarioId}`)}>
-              💬 Contactar
+              <Icon name="message" size={18} /> Contactar
             </Button>
           </div>
         )}
@@ -198,17 +200,17 @@ export default function PerfilPublicoPage() {
               <div className={styles.enlaces}>
                 {perfil.linkedin && (
                   <Button variant="secondary" href={perfil.linkedin} target="_blank" rel="noopener noreferrer" className={styles.enlace}>
-                    💼 LinkedIn
+                    <Icon name="externalLink" size={16} /> LinkedIn
                   </Button>
                 )}
                 {perfil.github && (
                   <Button variant="secondary" href={perfil.github} target="_blank" rel="noopener noreferrer" className={styles.enlace}>
-                    🐙 GitHub
+                    <Icon name="externalLink" size={16} /> GitHub
                   </Button>
                 )}
                 {perfil.portfolio && (
                   <Button variant="secondary" href={perfil.portfolio} target="_blank" rel="noopener noreferrer" className={styles.enlace}>
-                    🌐 Portfolio
+                    <Icon name="globe" size={16} /> Portfolio
                   </Button>
                 )}
                 {perfil.cvArchivoId && (
@@ -217,7 +219,7 @@ export default function PerfilPublicoPage() {
                     className={styles.enlace}
                     onClick={() => abrirArchivoPrivado(perfil.cvArchivoId, { nombreArchivo: 'CV.pdf' })}
                   >
-                    📄 Descargar CV
+                    <Icon name="download" size={16} /> Descargar CV
                   </Button>
                 )}
               </div>

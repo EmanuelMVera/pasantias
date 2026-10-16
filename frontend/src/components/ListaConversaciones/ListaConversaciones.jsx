@@ -1,4 +1,5 @@
 import ConversacionItem from '../ConversacionItem/ConversacionItem';
+import Icon from '../ui/Icon';
 import styles from './ListaConversaciones.module.css';
 
 /**
@@ -14,19 +15,20 @@ export default function ListaConversaciones({
   error,
   onNuevoChat,
   onSeleccionar,
-  titulo = '💬 Mensajes',
+  titulo = 'Mensajes',
 }) {
   return (
     <aside className={`${styles.sidebar} ${convActivaId ? styles.sidebarHiddenMobile : ''}`}>
       <div className={styles.sidebarHeader}>
         <h2>{titulo}</h2>
         <button
+          type="button"
           className={styles.nuevoChatBtn}
           onClick={onNuevoChat}
           title="Nuevo mensaje"
           aria-label="Iniciar nueva conversación"
         >
-          ✏️
+          <Icon name="edit" size={18} />
         </button>
       </div>
 
@@ -38,9 +40,10 @@ export default function ListaConversaciones({
         <p className={styles.sidebarError}>{error}</p>
       ) : conversaciones.length === 0 ? (
         <div className={styles.sidebarEmpty}>
-          <span>✉️</span>
+          <span className={styles.sidebarEmptyIcon}><Icon name="inbox" size={24} /></span>
           <p>No tenés conversaciones aún.</p>
           <button
+            type="button"
             className={styles.nuevoChatBtnEmpty}
             onClick={onNuevoChat}
           >

@@ -210,3 +210,6 @@ h1.titulo {
   /* En una sola columna el panel va primero: postularse no queda al fondo. */
   .lateral { position: static; order: -1; }
 }
+
+/* Acción "volver" (BackButton): alineada ópticamente con el contenido. */
+.volver { margin: 0 0 var(--space-4) -0.55rem; }

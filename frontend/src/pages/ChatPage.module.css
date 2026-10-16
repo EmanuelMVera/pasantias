@@ -38,7 +38,16 @@
   padding: 2rem;
 }
 
-.chatEmpty span { font-size: 3rem; }
+.chatEmptyIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--neutral-soft);
+  color: var(--text-soft);
+}
 .chatEmpty h3 { font-size: 1.1rem; font-weight: 700; color: var(--secondary); }
 .chatEmpty p  { font-size: 0.9rem; }
 
@@ -98,6 +107,9 @@
 
 /* ── Botón "Iniciar conversación" en estado vacío ────────────────────────── */
 .nuevoChatBtnEmpty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   margin-top: 0.5rem;
   padding: 0.55rem 1.2rem;
   background: var(--primary);

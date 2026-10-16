@@ -3,40 +3,62 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.85rem 1.25rem;
+  min-width: 0;
+  padding: 0.7rem 1.25rem;
   background: var(--bg-card);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
 
+/* Volver a la lista: solo en móvil, icon-only con tap target de 44×44. */
 .backBtn {
-  background: none;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin-left: -0.6rem;
+  padding: 0;
   border: none;
-  font-size: 1.3rem;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-strong);
   cursor: pointer;
-  color: var(--primary);
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
   transition: background 0.15s;
-  font-family: var(--font-primary);
-  display: none; /* Solo visible en móvil */
 }
 
-.chatHeaderInfo strong { display: block; font-size: 0.92rem; color: var(--secondary); }
-.chatHeaderInfo span   { font-size: 0.8rem; color: var(--text-muted); }
+.backBtn:hover { background: var(--surface-hover); }
+
+.chatHeaderInfo { flex: 1; min-width: 0; }
+
+.chatHeaderInfo strong,
+.chatHeaderInfo span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chatHeaderInfo strong { font-size: 0.98rem; color: var(--text-strong); }
+.chatHeaderInfo span   { font-size: 0.82rem; color: var(--text-soft); }
 
 /* ── Botón "Ver perfil" (header del chat) ────────────────────────────────── */
 .verPerfilBtn {
-  margin-left: auto;
-  padding: 4px 12px;
-  font-size: 0.78rem;
-  border-radius: 6px;
-  border: 1px solid var(--border);
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  font-family: var(--font-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
   background: transparent;
   color: var(--primary);
   cursor: pointer;
-  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s;
 }
+
+.verPerfilBtn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--primary); }
 
 .verPerfilBtn:disabled {
   color: var(--text-muted);
@@ -46,6 +68,7 @@
 
 /* ── Responsive (móvil) ──────────────────────────────────────────────────── */
 @media (max-width: 700px) {
-  /* Mostrar botón de volver en móvil */
-  .backBtn { display: flex; }
+  .chatHeader { gap: 0.6rem; padding: 0.5rem 0.75rem; }
+  .backBtn { display: inline-flex; margin-left: 0; }
+  .verPerfilBtn { min-height: 44px; }
 }

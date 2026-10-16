@@ -86,8 +86,23 @@
   z-index: 200;
 }
 
+/* Cabecera de identidad: avatar + nombre / rol / email */
+.dropdownHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.dropdownIdentity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .dropdownName {
-  font-size: 0.95rem;
+  font-size: 0.98rem;
   font-weight: 700;
   color: var(--text-strong);
   overflow-wrap: break-word;
@@ -108,11 +123,6 @@
   font-size: 0.84rem;
   color: var(--text-soft);
   overflow-wrap: break-word;
-}
-
-.dropdownRole {
-  font-size: 0.72rem;
-  width: fit-content;
 }
 
 .dropdownDivider {

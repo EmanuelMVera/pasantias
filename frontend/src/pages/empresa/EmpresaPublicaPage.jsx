@@ -16,6 +16,8 @@ import { useAuth } from '../../hooks/useAuth';
 import { empresaService } from '../../services/empresa.service';
 import Card from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
+import BackButton from '../../components/ui/BackButton';
+import Icon from '../../components/ui/Icon';
 import styles from './EmpresaPublicaPage.module.css';
 import { formatearTelefonoParaVista } from '../../utils/formatos';
 
@@ -61,8 +63,8 @@ export default function EmpresaPublicaPage() {
 
   if (error) return (
     <div className="page-container">
-      <button onClick={() => navigate(-1)} className="btn-back">← Volver</button>
-      <EmptyState icon="🏢" title={error} />
+      <BackButton onClick={() => navigate(-1)} className={styles.volver} />
+      <EmptyState iconName="building" title={error} />
     </div>
   );
 
@@ -75,7 +77,7 @@ export default function EmpresaPublicaPage() {
 
   return (
     <div className="page-container">
-      <button onClick={() => navigate(-1)} className="btn-back">← Volver</button>
+      <BackButton onClick={() => navigate(-1)} className={styles.volver} />
 
       {/* ── Header ── */}
       <div className={styles.header}>
@@ -89,8 +91,8 @@ export default function EmpresaPublicaPage() {
         <div className={styles.headerInfo}>
           <h1 className={styles.headerName}>{data.razonSocial}</h1>
           <div className={styles.headerMeta}>
-            {data.rubro && <span>🏭 {data.rubro}</span>}
-            {data.ciudad && <span>📍 {data.ciudad}</span>}
+            {data.rubro && <span className={styles.metaItem}><Icon name="briefcase" size={15} /> {data.rubro}</span>}
+            {data.ciudad && <span className={styles.metaItem}><Icon name="mapPin" size={15} /> {data.ciudad}</span>}
           </div>
           {data.sitioWeb && (
             <a
@@ -99,7 +101,7 @@ export default function EmpresaPublicaPage() {
               rel="noopener noreferrer"
               className={styles.headerWeb}
             >
-              🌐 {data.sitioWeb}
+              <Icon name="globe" size={15} /> {data.sitioWeb}
             </a>
           )}
         </div>
@@ -117,8 +119,8 @@ export default function EmpresaPublicaPage() {
       {(data.direccion || data.telefono) && (
         <Card as="section" title="Contacto">
           <div className={styles.contacto}>
-            {data.direccion && <span>📌 {data.direccion}</span>}
-            {data.telefono  && <span>📞 {formatearTelefonoParaVista(data.telefono)}</span>}
+            {data.direccion && <span className={styles.metaItem}><Icon name="mapPin" size={15} /> {data.direccion}</span>}
+            {data.telefono  && <span className={styles.metaItem}><Icon name="phone" size={15} /> {formatearTelefonoParaVista(data.telefono)}</span>}
           </div>
         </Card>
       )}
@@ -141,16 +143,18 @@ export default function EmpresaPublicaPage() {
                     <strong className={styles.ofertaTitulo}>{o.titulo}</strong>
                     {o.tipoPuesto && (
                       <span className={`badge badge-puesto badge-${o.tipoPuesto}`} style={{ fontSize: '0.75rem' }}>
-                        {o.tipoPuesto === 'pasante' ? '🎓 Pasante' : o.tipoPuesto === 'trainee' ? '🌱 Trainee' : '💼 Junior'}
+                        {o.tipoPuesto === 'pasante' ? 'Pasante' : o.tipoPuesto === 'trainee' ? 'Trainee' : 'Junior'}
                       </span>
                     )}
                   </div>
                   <div className={styles.ofertaMeta}>
-                    {o.area     && <span>📂 {o.area}</span>}
-                    {o.modalidad && <span>🏢 {o.modalidad}</span>}
-                    {o.ciudad   && <span>📍 {o.ciudad}</span>}
+                    {o.area      && <span>{o.area}</span>}
+                    {o.modalidad && <span>{o.modalidad}</span>}
+                    {o.ciudad    && <span className={styles.metaItem}><Icon name="mapPin" size={14} /> {o.ciudad}</span>}
                     {o.fechaLimite && (
-                      <span>📅 Hasta {new Date(o.fechaLimite).toLocaleDateString('es-AR')}</span>
+                      <span className={styles.metaItem}>
+                        <Icon name="calendar" size={14} /> Hasta {new Date(o.fechaLimite).toLocaleDateString('es-AR')}
+                      </span>
                     )}
                   </div>
                 </>

@@ -47,6 +47,7 @@
   font-size: 0.9rem;
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
   /* Tap target >= 44px en cualquier breakpoint, aunque el padding/font se
      achiquen en mobile — ver sección 11 del pedido de iteración. */
   min-height: 44px;
@@ -94,12 +95,12 @@
 }
 
 /* ── Niveles de texto de los botones ────────────────────────────────────
-   3 niveles por botón (Full/Short/Micro) — el visible en cada breakpoint se
+   Niveles por botón (Full/Short; el de empresa queda solo con su ícono
+   ≤360px) — el visible en cada breakpoint se
    controla 100% por CSS (display), nunca se recorta con overflow. El nombre
    accesible sale del aria-label del <Link> (NavbarPublic.jsx), así que es
    estable en los 3 casos aunque el texto visible cambie. */
 .btnEmpresaShort,
-.btnEmpresaMicro,
 .btnLoginShort {
   display: none;
 }
@@ -107,7 +108,7 @@
 /* ── Responsive ─────────────────────────────────────────────────────────
    Mismos breakpoints canónicos que Navbar.module.css (640/480px), más un
    escalón ≤360px agregado tras encontrar desborde real en 320-375px (el
-   título + "🏢 Registrarse como empresa" + "Iniciar Sesión" no entraban).
+   título + "Registrarse como empresa" + "Iniciar Sesión" no entraban).
    `min-width:0`/`flex-shrink` en .navbarPublicBrand (arriba) + achicar texto
    progresivamente acá — nunca flex-wrap: la barra es sticky de alto fijo,
    envolver la rompería verticalmente. */
@@ -162,10 +163,6 @@
      lectores de pantalla) y "Iniciar Sesión" pasa a "Entrar". */
   .btnEmpresaShort {
     display: none;
-  }
-
-  .btnEmpresaMicro {
-    display: inline;
   }
 
   .btnLoginFull {

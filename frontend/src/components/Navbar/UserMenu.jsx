@@ -96,14 +96,14 @@ export default function UserMenu({
       >
         {/* El admin del sistema se identifica con el logo de SisPasantías. */}
         {usuario.rol === 'admin' ? (
-          <BrandMark size={claro ? 36 : 30} className={styles.brandAvatar} />
+          <BrandMark size={claro ? 36 : 34} className={styles.brandAvatar} />
         ) : (
           <Avatar
             src={avatarSrc}
             nombre={avatarNombre}
             apellido={avatarApellido}
-            size={claro ? 36 : 30}
-            style={claro ? { fontSize: '0.85rem' } : { fontSize: '0.82rem', border: '2px solid rgba(255, 255, 255, 0.3)' }}
+            size={claro ? 'nav' : 38}
+            style={claro ? undefined : { border: '2px solid rgba(255, 255, 255, 0.3)' }}
           />
         )}
         <span className={styles.identity}>
@@ -119,39 +119,26 @@ export default function UserMenu({
 
       {open && (
         <div className={styles.dropdown}>
-          {esVistaEmpresaAdmin ? (
-            <>
-              <span className={styles.dropdownName}>{empresa?.razonSocial || 'Mi empresa'}</span>
-              <span className={styles.dropdownInfo}>Responsable: {usuario.nombre} {usuario.apellido}</span>
-              <span className={styles.dropdownEmail} title={usuario.email}>{usuario.email}</span>
-            </>
-          ) : esVistaReclutador ? (
-            <>
-              <span className={styles.dropdownName}>{nombreCompleto}</span>
-              <span className={styles.dropdownEmail} title={usuario.email}>{usuario.email}</span>
-              {empresa?.razonSocial && (
-                <span className={styles.dropdownInfo}>
-                  <Icon name="building" size={14} /> {empresa.razonSocial}
-                </span>
+          {/* Identidad: una sola vez, con la foto en tamaño reconocible. */}
+          <div className={styles.dropdownHeader}>
+            {usuario.rol === 'admin' ? (
+              <BrandMark size={48} />
+            ) : (
+              <Avatar src={avatarSrc} nombre={avatarNombre} apellido={avatarApellido} size="card" />
+            )}
+            <div className={styles.dropdownIdentity}>
+              <span className={styles.dropdownName}>
+                {esVistaEmpresaAdmin ? (empresa?.razonSocial || 'Mi empresa') : nombreCompleto}
+              </span>
+              <span className={styles.dropdownInfo}>
+                {esVistaReclutador && empresa?.razonSocial ? `${rolLegible} · ${empresa.razonSocial}` : rolLegible}
+              </span>
+              {esVistaEmpresaAdmin && (
+                <span className={styles.dropdownInfo}>Responsable: {usuario.nombre} {usuario.apellido}</span>
               )}
-            </>
-          ) : (
-            <>
-              <span className={styles.dropdownName}>{nombreCompleto}</span>
               <span className={styles.dropdownEmail} title={usuario.email}>{usuario.email}</span>
-            </>
-          )}
-
-          <span className={`${styles.dropdownRole} badge badge-${usuario.rol}`}>
-            {esVistaEmpresaAdmin || esVistaReclutador ? rolLegible : usuario.rol}
-          </span>
-
-          {usuario.telefono && (
-            <span className={styles.dropdownInfo}><Icon name="phone" size={14} /> {usuario.telefono}</span>
-          )}
-          {usuario.ubicacion && (
-            <span className={styles.dropdownInfo}><Icon name="mapPin" size={14} /> {usuario.ubicacion}</span>
-          )}
+            </div>
+          </div>
 
           <div className={styles.dropdownDivider} />
 

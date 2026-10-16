@@ -11,6 +11,7 @@
 
 import { Link } from 'react-router-dom';
 import Brand from '../Brand/Brand';
+import Icon from '../ui/Icon';
 import styles from './NavbarPublic.module.css';
 
 export default function NavbarPublic() {
@@ -27,10 +28,10 @@ export default function NavbarPublic() {
             {/* 3 niveles de texto según el ancho disponible — nunca se
                 recorta con overflow, se acorta por CSS (≤640px / ≤360px).
                 aria-label fija el nombre accesible en los 3 casos, incluso
-                cuando el texto visible queda reducido al emoji. */}
-            <span className={styles.btnEmpresaFull} aria-hidden="true">🏢 Registrarse como empresa</span>
-            <span className={styles.btnEmpresaShort} aria-hidden="true">🏢 Empresa</span>
-            <span className={styles.btnEmpresaMicro} aria-hidden="true">🏢</span>
+                cuando el texto visible queda reducido al ícono. */}
+            <Icon name="building" size={18} />
+            <span className={styles.btnEmpresaFull} aria-hidden="true">Registrarse como empresa</span>
+            <span className={styles.btnEmpresaShort} aria-hidden="true">Empresa</span>
           </Link>
           <Link to="/login" className={styles.btnLogin} aria-label="Iniciar sesión">
             <span className={styles.btnLoginFull} aria-hidden="true">Iniciar Sesión</span>

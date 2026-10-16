@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { solicitudEmpresaService } from '../../services/solicitudEmpresa.service';
 import Brand from '../../components/Brand/Brand';
+import Icon from '../../components/ui/Icon';
 import { useCarreras } from '../../hooks/useCarreras';
 import CuitInput from '../../components/ui/CuitInput';
 import TelefonoArgentinaInput from '../../components/ui/TelefonoArgentinaInput';
@@ -193,7 +194,7 @@ export default function SolicitudEmpresaPage() {
     return (
       <div className={styles.pageWrapper}>
         <div className={styles.successCard}>
-          <div className={styles.successIcon}>🎉</div>
+          <div className={styles.successIcon}><Icon name="checkCircle" size={28} /></div>
           <h2 className={styles.successTitle}>¡Solicitud enviada!</h2>
           <p className={styles.successMsg}>
             Tu solicitud fue enviada correctamente.<br />
@@ -228,7 +229,7 @@ export default function SolicitudEmpresaPage() {
 
         {/* Aviso informativo */}
         <div className={styles.infoBanner}>
-          <span className={styles.infoIcon}>ℹ️</span>
+          <span className={styles.infoIcon}><Icon name="info" size={18} /></span>
           <span>
             Tu cuenta no se creará automáticamente. El instituto evaluará la solicitud
             y se comunicará con vos por email.
@@ -346,7 +347,7 @@ export default function SolicitudEmpresaPage() {
             <legend className={styles.sectionTitle}>B. Datos del responsable</legend>
 
             <div className={styles.infoBanner} style={{ marginBottom: '1rem' }}>
-              <span className={styles.infoIcon}>👤</span>
+              <span className={styles.infoIcon}><Icon name="user" size={18} /></span>
               <span>
                 El responsable será el <strong>usuario administrador</strong> de la empresa en el sistema.
                 Las credenciales de acceso se enviarán a su email personal.
@@ -442,7 +443,7 @@ export default function SolicitudEmpresaPage() {
                       onChange={() => handleCarreraToggle(carrera)}
                       className={styles.checkboxHidden}
                     />
-                    <span className={styles.checkIcon}>{checked ? '✔' : ''}</span>
+                    <span className={styles.checkIcon}>{checked && <Icon name="check" size={13} strokeWidth={2.6} />}</span>
                     <span className={styles.checkLabel}>{carrera}</span>
                   </label>
                 );
@@ -517,8 +518,9 @@ export default function SolicitudEmpresaPage() {
                     className={styles.btnQuitarReclutador}
                     onClick={() => quitarReclutador(idx)}
                     title="Quitar"
+                  aria-label="Quitar reclutador"
                   >
-                    ✕
+                    <Icon name="close" size={16} />
                   </button>
                 )}
               </div>
@@ -538,14 +540,14 @@ export default function SolicitudEmpresaPage() {
           {/* ── Error ── */}
           {error && (
             <div className={styles.errorBanner} role="alert">
-              <span>⚠️</span> {error}
+              <Icon name="alert" size={16} /> {error}
             </div>
           )}
 
           {/* ── Acciones ── */}
           <div className={styles.actions}>
             <Link to="/" className={styles.btnSecondary}>
-              ← Cancelar
+              Cancelar
             </Link>
             <button
               type="submit"
@@ -553,7 +555,7 @@ export default function SolicitudEmpresaPage() {
               className={styles.btnPrimary}
               disabled={loading}
             >
-              {loading ? 'Enviando...' : '📤 Enviar Solicitud'}
+              {loading ? 'Enviando...' : 'Enviar solicitud'}
             </button>
           </div>
 

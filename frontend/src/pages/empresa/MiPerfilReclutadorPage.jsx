@@ -162,7 +162,7 @@ export default function MiPerfilReclutadorPage() {
         {/* ── Identidad + foto ─────────────────────────────────────────────── */}
         <Card as="section" className={styles.bloque} aria-labelledby="mi-perfil-nombre">
           <div className={styles.identidad}>
-            <Avatar src={fotoPreview || perfil.fotoPerfil} nombre={perfil.nombre} apellido={perfil.apellido} size={88} />
+            <Avatar src={fotoPreview || perfil.fotoPerfil} nombre={perfil.nombre} apellido={perfil.apellido} size="profile" />
             <div className={styles.identidadTexto}>
               <h2 id="mi-perfil-nombre" className={styles.nombre}>{nombreCompleto}</h2>
               <span className={styles.rolEmpresa}>Reclutador · {perfil.empresa.razonSocial}</span>
