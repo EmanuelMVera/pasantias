@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Diagonal Group">
+  <title>Diagonal Group</title>
+  <rect width="128" height="128" fill="#334155"/>
+  <g stroke-width="14" stroke-linecap="round">
+  <path d="M26 74 L54 46" stroke="#FFFFFF"/>
+  <path d="M42 98 L86 54" stroke="#5EEAD4"/>
+  <path d="M74 82 L102 54" stroke="#FFFFFF"/>
+  </g>
+</svg>

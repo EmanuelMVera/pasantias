@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Claro Digital">
+  <title>Claro Digital</title>
+  <rect width="128" height="128" fill="#1C9BD7"/>
+  <circle cx="64" cy="64" r="36" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+  <rect x="50" y="50" width="12" height="12" fill="#FFFFFF"/>
+  <rect x="66" y="50" width="12" height="12" fill="#BAE6FD"/>
+  <rect x="50" y="66" width="12" height="12" fill="#BAE6FD"/>
+  <rect x="66" y="66" width="12" height="12" fill="#FFFFFF"/>
+</svg>

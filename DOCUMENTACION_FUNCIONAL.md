@@ -127,18 +127,18 @@ por email) y deja registro en la auditoría.
 
 ## 4. Datos de presentación (demo)
 
-Para la exposición existe un escenario cargado con nombres ficticios del
-universo Marvel. **Son solo datos de demostración**: el resto del sistema no
-tiene nada temático.
+Para la exposición existe un escenario cargado con identidades ficticias
+(nombres y apellidos habituales, fotos de perfil de un catálogo de retratos y
+logos corporativos originales). **Son solo datos de demostración.**
 
-- **Empresa:** S.H.I.E.L.D. (CUIT ficticio formalmente válido).
-- **Nick Fury** — administrador de empresa (`empresa@demo.com`).
-- **Tony Stark** — reclutador (`reclutador@demo.com`); Thor Odinson y Steve
-  Rogers son otros reclutadores del equipo.
-- **Peter Parker** — alumno (`alumno@demo.com`).
-- **Historia principal:** Tony publica *Pasante en Desarrollo Frontend
-  (React)* → el instituto la aprueba → Peter se postula → Tony lo preselecciona,
-  lo entrevista y chatean → Peter queda **contratado**.
+- **Empresa:** NovaBridge Soluciones IT (CUIT ficticio formalmente válido).
+- **Marcelo Fernández** — administrador de empresa (`empresa@demo.com`).
+- **Nicolás Martínez** — reclutador (`reclutador@demo.com`); Federico Romero y
+  Santiago Herrera son otros reclutadores del equipo.
+- **Tomás González** — alumno (`alumno@demo.com`).
+- **Historia principal:** Nicolás publica *Pasante en Desarrollo Frontend
+  (React)* → el instituto la aprueba → Tomás se postula → Nicolás lo preselecciona,
+  lo entrevista y chatean → Tomás queda **contratado**.
 
 Las cuentas de la demo aparecen en la pantalla de ingreso del entorno de
 demostración; se cargan y verifican con los comandos de `docs/DEPLOYMENT.md`

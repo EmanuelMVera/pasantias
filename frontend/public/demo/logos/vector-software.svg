@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Vector Software">
+  <title>Vector Software</title>
+  <rect width="128" height="128" fill="#DC2626"/>
+  <path d="M32 96 L92 36" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+  <path d="M56 32 H96 V72" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="96" r="8" fill="#FECACA"/>
+</svg>

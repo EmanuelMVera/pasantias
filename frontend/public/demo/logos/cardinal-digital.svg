@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Cardinal Digital">
+  <title>Cardinal Digital</title>
+  <rect width="128" height="128" fill="#9F1239"/>
+  <path d="M64 14 L74 54 L114 64 L74 74 L64 114 L54 74 L14 64 L54 54 Z" fill="#FFFFFF"/>
+  <path d="M64 14 L74 54 L64 64 Z M114 64 L74 74 L64 64 Z M64 114 L54 74 L64 64 Z M14 64 L54 54 L64 64 Z" fill="#FDA4AF"/>
+  <circle cx="64" cy="64" r="6" fill="#9F1239"/>
+</svg>

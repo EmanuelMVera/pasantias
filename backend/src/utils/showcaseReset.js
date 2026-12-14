@@ -13,14 +13,16 @@
  *
  * QUÉ BORRA — solo namespaces ficticios explícitos, nunca por patrones amplios:
  *   - Presentación: empresa@demo.com, reclutador@demo.com, alumno@demo.com,
- *     thor.odinson@ / steve.rogers@ y los 10 candidatos @demo.invalid (lista
- *     exacta, CANDIDATO_EMAILS), la empresa "S.H.I.E.L.D." con el CUIT ficticio
- *     del seed, la solicitud de empresa demo y la cuenta legacy
- *     sistema@demo.com (rol admin, residuo de una versión vieja del seed).
- *     También el escenario ANTERIOR, por identificadores exactos
- *     (LEGACY_PRESENTACION): "Delta Innovación IT" (mismo CUIT ficticio),
- *     lucia.ferrari@demo.invalid y candidato01..10@demo.invalid — así un reset
- *     sobre una base vieja no deja Delta y S.H.I.E.L.D. a la vez.
+ *     federico.romero@ / santiago.herrera@ y los 10 candidatos @demo.invalid
+ *     (lista exacta, CANDIDATO_EMAILS), la empresa "NovaBridge Soluciones IT"
+ *     con el CUIT ficticio del seed, la solicitud de empresa demo y la cuenta
+ *     legacy sistema@demo.com (rol admin, residuo de una versión vieja del
+ *     seed). También los escenarios ANTERIORES, por identificadores exactos
+ *     (LEGACY_PRESENTACION): "Delta Innovación IT" y "S.H.I.E.L.D." (solo con
+ *     el CUIT ficticio del seed), lucia.ferrari@demo.invalid,
+ *     candidato01..10@demo.invalid y los emails exactos del elenco anterior
+ *     de S.H.I.E.L.D. — así un reset sobre una base vieja no deja dos
+ *     empresas demo ni el elenco viejo.
  *   - Institucional: usuarios `@institucional.invalid` y empresas con CUIT
  *     `3099990NNND` (y las del prefijo anterior `307000000NN`).
  *   - seedDemo: la lista exacta de 50 emails `.demo`, 20 alumnos

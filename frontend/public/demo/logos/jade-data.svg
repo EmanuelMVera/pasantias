@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Jade Data">
+  <title>Jade Data</title>
+  <rect width="128" height="128" fill="#047857"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="7">
+  <ellipse cx="64" cy="34" rx="32" ry="12"/>
+  <path d="M32 34 V94 C32 101 46 106 64 106 C82 106 96 101 96 94 V34"/>
+  <path d="M32 54 C32 61 46 66 64 66 C82 66 96 61 96 54"/>
+  <path d="M32 74 C32 81 46 86 64 86 C82 86 96 81 96 74"/>
+  </g>
+</svg>

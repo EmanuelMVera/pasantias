@@ -21,7 +21,7 @@ import Icon from '../../components/ui/Icon';
 import styles from './EmpresaPublicaPage.module.css';
 import { formatearTelefonoParaVista } from '../../utils/formatos';
 
-/** Iniciales para el fallback del logo: "S.H.I.E.L.D." → "SH", "Nube Code SRL" → "NC". */
+/** Iniciales para el fallback del logo: "NovaBridge Soluciones IT" → "NS", "Prisma" → "PR". */
 function inicialesEmpresa(razonSocial) {
   const palabras = String(razonSocial ?? '').split(/\s+/).map((p) => p.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
   const texto = palabras.length > 1 ? palabras[0][0] + palabras[1][0] : (palabras[0] ?? '').slice(0, 2);

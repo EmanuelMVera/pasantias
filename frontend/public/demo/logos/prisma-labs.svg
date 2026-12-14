@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Prisma Labs">
+  <title>Prisma Labs</title>
+  <rect width="128" height="128" fill="#4338CA"/>
+  <path d="M64 20 L104 92 L64 108 Z" fill="#C7D2FE"/>
+  <path d="M64 20 L24 92 L64 108 Z" fill="#FFFFFF"/>
+  <path d="M64 20 L64 108" stroke="#4338CA" stroke-width="3"/>
+  <path d="M24 92 L64 76 L104 92" fill="none" stroke="#4338CA" stroke-width="3" stroke-linejoin="round"/>
+</svg>

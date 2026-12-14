@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Vórtice Sistemas">
+  <title>Vórtice Sistemas</title>
+  <rect width="128" height="128" fill="#0B6E4F"/>
+  <circle cx="64" cy="64" r="38" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-dasharray="170 69" transform="rotate(-30 64 64)"/>
+  <circle cx="64" cy="64" r="25" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-dasharray="110 47" transform="rotate(60 64 64)"/>
+  <circle cx="64" cy="64" r="12" fill="none" stroke="#86EFAC" stroke-width="7" stroke-linecap="round" stroke-dasharray="50 25" transform="rotate(150 64 64)"/>
+</svg>

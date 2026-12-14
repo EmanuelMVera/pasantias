@@ -188,9 +188,9 @@ function esUrlImagenExternaValida(url) {
 
 /**
  * Normalización prudente de texto: trim exterior y, en textos de UNA línea,
- * espacios/tabulaciones repetidos → uno ("  Peter   Parker " → "Peter Parker").
+ * espacios/tabulaciones repetidos → uno ("  Tomás   González " → "Tomás González").
  * Los textos multilínea solo se recortan (no se tocan sus saltos de línea).
- * Nunca cambia mayúsculas/minúsculas: "S.H.I.E.L.D.", "iOS", "McDonald's"
+ * Nunca cambia mayúsculas/minúsculas: "Nexo S.R.L.", "iOS", "McDonald's"
  * quedan como se escribieron.
  */
 function normalizarEspacios(texto) {

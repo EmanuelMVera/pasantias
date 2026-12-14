@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Aurora Tech">
+  <title>Aurora Tech</title>
+  <rect width="128" height="128" fill="#0F172A"/>
+  <path d="M18 78 C38 40 58 92 78 54 S104 40 112 46" fill="none" stroke="#34D399" stroke-width="8" stroke-linecap="round"/>
+  <path d="M18 96 C38 58 58 110 78 72 S104 58 112 64" fill="none" stroke="#A78BFA" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="96" cy="28" r="4" fill="#FFFFFF"/>
+</svg>

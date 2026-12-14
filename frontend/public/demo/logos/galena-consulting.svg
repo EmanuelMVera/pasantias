@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Galena Consulting">
+  <title>Galena Consulting</title>
+  <rect width="128" height="128" fill="#475569"/>
+  <path d="M64 20 L104 42 L64 64 L24 42 Z" fill="#FFFFFF"/>
+  <path d="M24 42 L64 64 V108 L24 86 Z" fill="#CBD5E1"/>
+  <path d="M104 42 L64 64 V108 L104 86 Z" fill="#94A3B8"/>
+</svg>

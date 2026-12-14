@@ -203,7 +203,7 @@ Todos los datos ficticios salen de **dos seeds** y se administran con cinco coma
 
 | Comando | Para qué |
 |---|---|
-| `npm run db:seed:presentacion` | Escenario **dirigido**: la historia navegable de S.H.I.E.L.D. (las 3 cuentas de `LoginPage`). |
+| `npm run db:seed:presentacion` | Escenario **dirigido**: la historia navegable de NovaBridge (las 3 cuentas de `LoginPage`). |
 | `npm run db:seed:institucional` | **Volumen**: 20 empresas, 80 alumnos, ofertas y postulaciones para estadísticas, filtros, paginación, auditoría y exportaciones. |
 | `npm run db:seed:showcase` | Los dos anteriores juntos. |
 | `npm run db:showcase:reset` | **Reconstruye**: limpia todos los datos ficticios conocidos (incluidos residuos viejos), vuelve a sembrar y valida. |
@@ -247,7 +247,7 @@ después restaurar el Build Command normal y quitar la variable. Para solo verif
 
 | Origen | Cómo se identifica |
 |---|---|
-| Presentación | `empresa@demo.com`, `reclutador@demo.com`, `alumno@demo.com`, `thor.odinson@demo.invalid`, `steve.rogers@demo.invalid`, los 10 candidatos `@demo.invalid` (lista exacta), la empresa "S.H.I.E.L.D." con el CUIT ficticio del seed y la solicitud de empresa demo. También el escenario **anterior** por identificadores exactos ("Delta Innovación IT" con ese mismo CUIT, `lucia.ferrari@demo.invalid`, `candidato01..10@demo.invalid`) y la cuenta legacy `sistema@demo.com` (rol admin). Una empresa homónima creada a mano (otro CUIT) nunca se toca. |
+| Presentación | `empresa@demo.com`, `reclutador@demo.com`, `alumno@demo.com`, `federico.romero@demo.invalid`, `santiago.herrera@demo.invalid`, los 10 candidatos `@demo.invalid` (lista exacta), la empresa "NovaBridge Soluciones IT" con el CUIT ficticio del seed y la solicitud de empresa demo. También los escenarios **anteriores** por identificadores exactos (`LEGACY_PRESENTACION`): "Delta Innovación IT" y "S.H.I.E.L.D." (solo con ese mismo CUIT), `lucia.ferrari@demo.invalid`, `candidato01..10@demo.invalid`, los 12 emails exactos del elenco anterior de S.H.I.E.L.D. (p. ej. `thor.odinson@demo.invalid`) y la cuenta legacy `sistema@demo.com` (rol admin). Una empresa homónima creada a mano (otro CUIT) nunca se toca. |
 | Institucional | Usuarios `@institucional.invalid` y empresas con CUIT `307000000NN`. |
 | Antiguo `seedDemo` | Lista **exacta y cerrada** (`backend/src/utils/seedLegacy.js`): 50 emails `nombre.apellido@<empresa>.demo`, 20 alumnos `3700000N@itbeltran.com.ar` (tienen que coincidir email **y** nombre **y** apellido) y 20 razones sociales (solo si todos sus miembros son de esa lista). |
 
@@ -260,63 +260,85 @@ legacy, si tienen miembros reales) ni ningún usuario fuera de esos namespaces. 
 limpieza y cada siembra es transaccional por dataset e idempotente: correrlo dos veces
 deja los mismos conteos.
 
-#### B.3 Escenario de presentación — S.H.I.E.L.D.
+#### B.3 Escenario de presentación — NovaBridge Soluciones IT
 
-Los nombres del elenco son referencias reconocibles para la exposición; todo lo demás
-(ofertas, perfiles, chats, notificaciones) es una bolsa de empleo profesional y
-realista. Sin fotos ni logos de terceros: los avatares usan el fallback de iniciales y
-el logo de la empresa es un "SH" neutro. La marca de la aplicación sigue siendo
-SisPasantías; el dataset institucional no se tematiza.
+Todas las identidades son **ficticias** (nombres y apellidos habituales en Argentina)
+y el contenido (ofertas, perfiles, chats, notificaciones) es el de una bolsa de empleo
+profesional y realista. La marca de la aplicación sigue siendo SisPasantías.
+
+**Identidad visual de los datos ficticios** (`backend/src/utils/demoIdentidad.js`,
+compartido por los dos seeds):
+
+- **Fotos de personas**: toda cuenta que representa a una persona (alumnos,
+  egresados, reclutadores y responsables de cuenta) tiene una foto distinta. Salen
+  del catálogo de retratos de Random User Generator (`https://randomuser.me/api/portraits/{men|women}/N.jpg`;
+  según https://randomuser.me/copyright, "hand picked from the authorized section of
+  UI Faces"). Son URLs estáticas: la misma URL devuelve siempre la misma foto. La
+  presentación (masculina/femenina) de cada foto viene de la carpeta del catálogo, y
+  la de cada persona, de una asignación explícita por nombre de pila
+  (`GENERO_POR_NOMBRE`); nunca se infiere nada de la imagen. El elenco de
+  presentación tiene cada foto asignada a mano; el dataset institucional usa un
+  asignador determinístico que no repite fotos ni usa las del elenco. En alumnos y
+  egresados la misma URL va a `Usuario.fotoPerfil` y `Perfil.fotoPerfil`. No se
+  crea ninguna fila `Archivo` ni objeto en R2.
+- **Logos de empresas**: diseños SVG originales (sin marcas reales), uno por
+  empresa, en `frontend/public/demo/logos/<slug>.svg`. `Empresa.logo` guarda la
+  ruta relativa `/demo/logos/<slug>.svg`, servida por el mismo origen del frontend
+  (Vite en local, Vercel en producción; CSP `img-src 'self'`). Por eso **el frontend
+  tiene que estar desplegado con esos archivos** antes (o a la vez) de resembrar.
+- La cuenta `admin_empresa` se sigue mostrando como la empresa (logo + razón
+  social); su foto personal solo aparece donde se lista a la persona (p. ej. el panel
+  de usuarios del admin del sistema). El Avatar conserva el fallback de iniciales.
 
 | | |
 |---|---|
-| Cuentas públicas (`LoginPage`, password `Demo1234!`) | `empresa@demo.com` (Nick Fury, admin_empresa) · `reclutador@demo.com` (Tony Stark, reclutador) · `alumno@demo.com` (Peter Parker, alumno) |
-| Resto del elenco (sin login público) | `thor.odinson@demo.invalid` (Thor Odinson) y `steve.rogers@demo.invalid` (Steve Rogers), reclutadores activos · 10 candidatos `@demo.invalid`: Kate Bishop, Miles Morales, America Chavez, Riri Williams, Shuri, Cassie Lang, Billy Maximoff, Harley Keener, Tommy Maximoff, Kamala Khan |
-| Equipo | 1 cuenta administradora (Nick Fury) + 3 reclutadores activos (Tony, Thor, Steve) + 1 solicitud de reclutador pendiente (Sam Wilson, sin cuenta todavía) |
-| Empresa | S.H.I.E.L.D. — Tecnología, seguridad e innovación, Buenos Aires. Aprobada, **nivel de confianza estándar** (explícito) |
+| Cuentas públicas (`LoginPage`, password `Demo1234!`) | `empresa@demo.com` (Marcelo Fernández, admin_empresa) · `reclutador@demo.com` (Nicolás Martínez, reclutador) · `alumno@demo.com` (Tomás González, alumno) |
+| Resto del elenco (sin login público) | `federico.romero@demo.invalid` (Federico Romero) y `santiago.herrera@demo.invalid` (Santiago Herrera), reclutadores activos · 10 candidatos `@demo.invalid`: Sofía Ramírez, Joaquín Morales, Valentina Chávez, Camila Benítez, Martina Castro, Lucía Navarro, Mateo Álvarez, Lautaro Acosta, Bruno Álvarez, Julieta Medina |
+| Equipo | 1 cuenta administradora (Marcelo Fernández) + 3 reclutadores activos (Nicolás, Federico, Santiago) + 1 solicitud de reclutador pendiente (Sebastián Torres, sin cuenta todavía) |
+| Empresa | NovaBridge Soluciones IT — Tecnología, seguridad e innovación, Buenos Aires. Aprobada, **nivel de confianza estándar** (explícito) |
 
 Las 7 ofertas cubren todo el ciclo de vida y la moderación:
 
 | Oferta | Responsable | Estado | Moderación |
 |---|---|---|---|
-| Pasante en Desarrollo Frontend (React) | Tony | activa | aprobada |
-| Pasante en Desarrollo Backend (Node.js) | Tony | activa | aprobada |
-| Pasante en Análisis de Datos | Tony | activa | pendiente |
-| Trainee en QA y Automatización de Pruebas | Thor (reasignada desde Tony) | activa | aprobada |
-| Pasante en Soporte y Administración de Redes | Thor | pausada | aprobada |
-| Pasante en Diseño UX/UI | Steve | cerrada | aprobada |
+| Pasante en Desarrollo Frontend (React) | Nicolás | activa | aprobada |
+| Pasante en Desarrollo Backend (Node.js) | Nicolás | activa | aprobada |
+| Pasante en Análisis de Datos | Nicolás | activa | pendiente |
+| Trainee en QA y Automatización de Pruebas | Federico (reasignada desde Nicolás) | activa | aprobada |
+| Pasante en Soporte y Administración de Redes | Federico | pausada | aprobada |
+| Pasante en Diseño UX/UI | Santiago | cerrada | aprobada |
 | Pasante en Ciberseguridad | **sin responsable** (histórica, a propósito) | activa | rechazada |
 
 El responsable de una oferta (`creadaPorUsuarioId`) es siempre un reclutador activo,
 nunca el admin_empresa. La de Ciberseguridad queda sin responsable **a propósito**, para
 mostrar "Sin responsable asignado" y la acción de asignar responsable.
 
-**Historia principal de la exposición — Tony → Frontend → Peter → contratado.**
-Nick Fury administra S.H.I.E.L.D.; Tony Stark (reclutador) crea "Pasante en Desarrollo
-Frontend (React)" → el instituto la aprueba → Peter Parker la ve y se postula → Tony
+**Historia principal de la exposición — Nicolás → Frontend → Tomás → contratado.**
+Marcelo Fernández administra NovaBridge; Nicolás Martínez (reclutador) crea "Pasante en Desarrollo
+Frontend (React)" → el instituto la aprueba → Tomás González la ve y se postula → Nicolás
 recibe la postulación y lo lleva por en revisión → preseleccionado → entrevista →
-contratado. El historial de estados, el chat Tony ↔ Peter (coordinación de la
+contratado. El historial de estados, el chat Nicolás ↔ Tomás (coordinación de la
 entrevista y aviso de la incorporación), las notificaciones de ambos y la auditoría
 cuentan esa misma historia con fechas relativas coherentes (oferta hace 25 días,
 aprobada hace 24, postulación hace 14, contratado hace 5).
 
 16 postulaciones (3 del alumno demo + 13 de candidatos sintéticos): 5 en revisión, 3
-preseleccionados, 2 en entrevista, 3 contratados y 3 no seleccionados. Peter tiene
-Frontend (Tony) → **contratado**, Backend (Tony) → en revisión y UX/UI (Steve) → no
-seleccionado: no está contratado en ninguna otra oferta. Thor contrata a Harley Keener
-en QA (y tiene a Cassie Lang en entrevista); Steve contrató a Kamala Khan en UX/UI.
+preseleccionados, 2 en entrevista, 3 contratados y 3 no seleccionados. Tomás tiene
+Frontend (Nicolás) → **contratado**, Backend (Nicolás) → en revisión y UX/UI (Santiago) → no
+seleccionado: no está contratado en ninguna otra oferta. Federico contrata a Lautaro Acosta
+en QA (y tiene a Lucía Navarro en entrevista); Santiago contrató a Julieta Medina en UX/UI.
 
-Chats y notificaciones respetan las reglas reales: hay conversación interna Nick ↔ Tony
-y conversaciones reclutador ↔ candidato (Tony ↔ Peter, Tony ↔ Kate Bishop, Thor ↔
-Harley Keener); **no** hay ninguna admin_empresa ↔ candidato. "Nueva postulación
-recibida" y los cambios de estado son de los reclutadores y del alumno; Nick recibe
+Chats y notificaciones respetan las reglas reales: hay conversación interna Marcelo ↔ Nicolás
+y conversaciones reclutador ↔ candidato (Nicolás ↔ Tomás, Nicolás ↔ Sofía Ramírez, Federico ↔
+Lautaro Acosta); **no** hay ninguna admin_empresa ↔ candidato. "Nueva postulación
+recibida" y los cambios de estado son de los reclutadores y del alumno; Marcelo recibe
 avisos de moderación de ofertas, altas del equipo y mensajes internos.
 
 **Conteos exactos** (migración desde vacío + `db:seed:presentacion` únicamente):
 
 | Tabla | Conteo |
 |---|---|
-| usuarios | 15 (3 login + Thor + Steve + 10 candidatos sintéticos) |
+| usuarios | 15 (3 login + Federico + Santiago + 10 candidatos sintéticos) |
 | empresas | 1 |
 | empresa_usuarios | 4 (1 admin_empresa + 3 reclutadores) |
 | ofertas | 7 (6 con responsable + 1 sin responsable) |
@@ -332,7 +354,8 @@ avisos de moderación de ofertas, altas del equipo y mensajes internos.
 Los usuarios `@demo.invalid` no aparecen en `LoginPage` ni en `GET /api/demo/status` (esa
 lista es fija: 3 emails). El dominio `.invalid` está reservado por la RFC 2606 para que
 nunca resuelva; las IPs de auditoría usan el rango de documentación `203.0.113.0/24`
-(RFC 5737). No se crean filas `Archivo` ni se sube nada a R2: el logo es una URL externa.
+(RFC 5737). No se crean filas `Archivo` ni se sube nada a R2: el logo es un SVG estático
+del frontend y las fotos, URLs estáticas del catálogo de retratos.
 
 #### B.4 Dataset institucional
 
@@ -392,20 +415,23 @@ PRESENTACIÓN
 ✓ Chat admin_empresa ↔ alumno/candidatos: 0
 ✓ Notificación "nueva postulación" al admin_empresa: 0
 …
-✓ Empresa demo: S.H.I.E.L.D.
-✓ Nick Fury es admin_empresa activo (rol global empresa)
-✓ Tony Stark es reclutador activo
-✓ Thor Odinson es reclutador activo
-✓ Steve Rogers es reclutador activo
-✓ Sam Wilson: solicitud de reclutador pendiente (sin cuenta todavía)
-✓ Alumno principal: Peter Parker
-✓ Historia: "Pasante en Desarrollo Frontend (React)" pertenece a Tony Stark
-✓ Historia: estado actual de Peter Parker en Frontend = contratado
-✓ Historia: historial de Peter Parker/Frontend = en_revision → preseleccionado → entrevista → contratado
-✓ Historia: chat Tony Stark ↔ Peter Parker: 10 mensaje/s
-✓ Chat interno Nick Fury ↔ Tony Stark: 6 mensaje/s
-✓ Chat Nick Fury (admin_empresa) ↔ Peter Parker: 0
-✓ Peter Parker no recibe notas internas (vista: 0, notificaciones: 0)
+✓ Empresa demo: NovaBridge Soluciones IT
+✓ Marcelo Fernández es admin_empresa activo (rol global empresa)
+✓ Nicolás Martínez es reclutador activo
+✓ Federico Romero es reclutador activo
+✓ Santiago Herrera es reclutador activo
+✓ Sebastián Torres: solicitud de reclutador pendiente (sin cuenta todavía)
+✓ Alumno principal: Tomás González
+✓ Historia: "Pasante en Desarrollo Frontend (React)" pertenece a Nicolás Martínez
+✓ Historia: estado actual de Tomás González en Frontend = contratado
+✓ Historia: historial de Tomás González/Frontend = en_revision → preseleccionado → entrevista → contratado
+✓ Historia: chat Nicolás Martínez ↔ Tomás González: 10 mensaje/s
+✓ Chat interno Marcelo Fernández ↔ Nicolás Martínez: 6 mensaje/s
+✓ Chat Marcelo Fernández (admin_empresa) ↔ Tomás González: 0
+✓ Tomás González no recibe notas internas (vista: 0, notificaciones: 0)
+✓ Presentación: personas con foto de perfil: 15/15
+✓ Presentación: alumnos/egresados con la misma foto en Usuario y Perfil: 11/11
+✓ Presentación: empresas con logo: 1/1
 …
 
 INSTITUCIONAL
@@ -426,15 +452,17 @@ admin_empresa no reciba "nueva postulación", que ninguna postulación sea anter
 oferta, que el historial de estados termine en el estado actual, que no haya ningún rol
 `admin` en los namespaces ficticios y que existan empresas de confianza con ofertas de
 publicación automática. Además valida la **historia principal** con checks semánticos
-(no solo conteos), siempre por email / nombre / relación, nunca por id: S.H.I.E.L.D.
-existe; Nick Fury es admin_empresa activo; Tony, Thor y Steve son reclutadores activos;
-Sam Wilson tiene la solicitud pendiente; Tony es responsable de Frontend; Peter está
+(no solo conteos), siempre por email / nombre / relación, nunca por id: NovaBridge Soluciones IT
+existe; Marcelo Fernández es admin_empresa activo; Nicolás, Federico y Santiago son reclutadores activos;
+Sebastián Torres tiene la solicitud pendiente; Nicolás es responsable de Frontend; Tomás está
 postulado y contratado ahí, con el historial completo en orden; existen los chats
-Tony ↔ Peter (con mensajes posteriores a la entrevista) y Nick ↔ Tony; Peter no recibe
-notas internas; Tony tiene ofertas
+Nicolás ↔ Tomás (con mensajes posteriores a la entrevista) y Marcelo ↔ Nicolás; Tomás no recibe
+notas internas; Nicolás tiene ofertas
 activas, candidatos y avisos de "nueva postulación"; el admin_empresa no recibe
-notificaciones operativas de postulaciones ni chatea con Peter; y Thor y Steve conservan
-ofertas y candidatos propios.
+notificaciones operativas de postulaciones ni chatea con Tomás; y Federico y Santiago conservan
+ofertas y candidatos propios. En los dos datasets verifica también la **identidad
+visual**: toda persona con foto de perfil, la misma foto en `Usuario` y `Perfil` para
+alumnos/egresados, y toda empresa con logo.
 
 ### C. Qué NO ejecutar contra Neon de producción
 
@@ -595,7 +623,7 @@ npm run db:admin:status -- --email=admin@tudominio.edu --email=compañero@tudomi
                                # Nunca muestra el hash. No modifica nada.
 
 # Solo staging/demo — nunca en la producción real:
-ALLOW_PRODUCTION_DEMO_SEED=true npm run db:seed:presentacion     # escenario dirigido (S.H.I.E.L.D., 3 cuentas de LoginPage)
+ALLOW_PRODUCTION_DEMO_SEED=true npm run db:seed:presentacion     # escenario dirigido (NovaBridge, 3 cuentas de LoginPage)
 ALLOW_PRODUCTION_DEMO_SEED=true npm run db:seed:institucional    # volumen (sin login público)
 ALLOW_PRODUCTION_DEMO_SEED=true npm run db:seed:showcase         # los dos anteriores juntos
 ALLOW_PRODUCTION_DEMO_SEED=true npm run db:showcase:reset        # limpia TODO lo ficticio, resiembra y valida

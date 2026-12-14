@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Lumen Consulting">
+  <title>Lumen Consulting</title>
+  <rect width="128" height="128" fill="#FCD34D"/>
+  <circle cx="64" cy="64" r="20" fill="#1F2937"/>
+  <g stroke="#1F2937" stroke-width="7" stroke-linecap="round">
+  <path d="M64 18 V30 M64 98 V110 M18 64 H30 M98 64 H110"/>
+  <path d="M31.5 31.5 L40 40 M88 88 L96.5 96.5 M96.5 31.5 L88 40 M40 88 L31.5 96.5"/>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Boreal Sistemas">
+  <title>Boreal Sistemas</title>
+  <rect width="128" height="128" fill="#065F46"/>
+  <path d="M64 30 L88 62 H74 L96 92 H32 L54 62 H40 Z" fill="#FFFFFF"/>
+  <rect x="58" y="92" width="12" height="14" fill="#A7F3D0"/>
+  <path d="M100 18 L102 24 L108 26 L102 28 L100 34 L98 28 L92 26 L98 24 Z" fill="#FDE68A"/>
+</svg>

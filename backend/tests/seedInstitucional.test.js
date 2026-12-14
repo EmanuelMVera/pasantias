@@ -7,16 +7,20 @@
  * alumnos), identidad institucional (admin_empresa nunca crea ofertas),
  * unicidad de postulaciones, integridad referencial, cronología, chats solo
  * entre usuarios relacionados, cero archivos ficticios, namespace aislado de
- * LoginPage/demo status, password nunca pública, idempotencia y --clean.
+ * LoginPage/demo status, password nunca pública, idempotencia y --clean, e
+ * identidad visual (foto por persona, coherente con su nombre, distinta de
+ * las demás y de las del elenco de presentación; logo SVG original por
+ * empresa).
  */
 
 const { execFileSync } = require('child_process');
+const fs = require('fs');
 const path = require('path');
 const { Op } = require('sequelize');
 const request = require('supertest');
 const app = require('../src/app');
 const {
-  Usuario, Empresa, EmpresaUsuario, Oferta, Postulacion,
+  Usuario, Perfil, Empresa, EmpresaUsuario, Oferta, Postulacion,
   PostulacionHistorialEstado, Mensaje, Notificacion, ActivityLog, Archivo,
   SolicitudReclutador,
 } = require('../src/models');
@@ -31,6 +35,8 @@ const {
 } = require('../src/utils/seedInstitucional');
 const { cerrarConexion } = require('./helpers/cleanup');
 const { esCuitValido } = require('../src/validators/common.validator');
+const { parsearRetrato, generoDeNombre, logoDemo, LOGOS_DIR } = require('../src/utils/demoIdentidad');
+const { RETRATOS_ELENCO } = require('../src/utils/seedPresentacion');
 
 const BACKEND_DIR = path.join(__dirname, '..');
 
@@ -69,18 +75,60 @@ describe('seedInstitucional — dataset institucional amplio (Fase 1.5)', () => 
     }
   });
 
-  test('identidad corporativa: cada empresa tiene razonSocial + logo (URL https), CUIT único y formalmente válido', async () => {
+  test('identidad corporativa: cada empresa tiene razonSocial + logo SVG original propio, CUIT único y formalmente válido', async () => {
     await ejecutarSeedInstitucional({ verbose: false });
     const empresas = await Empresa.findAll({ where: { cuit: { [Op.like]: `${CUIT_PREFIJO}%` } }, attributes: ['razonSocial', 'logo', 'cuit'] });
     expect(empresas).toHaveLength(EMPRESAS_COUNT);
     const cuits = new Set();
     for (const e of empresas) {
       expect(e.razonSocial).toBeTruthy();
-      expect(e.logo).toMatch(/^https:\/\//);
+      expect(e.logo).toBe(logoDemo(e.razonSocial));
+      expect(fs.existsSync(path.join(LOGOS_DIR, path.basename(e.logo)))).toBe(true);
       expect(cuits.has(e.cuit)).toBe(false);
       expect(esCuitValido(e.cuit)).toBe(true);
       cuits.add(e.cuit);
     }
+    expect(new Set(empresas.map((e) => e.logo)).size).toBe(EMPRESAS_COUNT); // un logo distinto por empresa
+  });
+
+  test('fotos: cada persona tiene una foto del catálogo, coherente con su nombre, sin repetir (ni con el elenco de presentación)', async () => {
+    await ejecutarSeedInstitucional({ verbose: false });
+    const usuarios = await Usuario.findAll({
+      where: { email: { [Op.iLike]: `%@${DOMINIO}` } }, attributes: ['id', 'nombre', 'rol', 'fotoPerfil'],
+    });
+    expect(usuarios.length).toBeGreaterThan(0);
+    for (const u of usuarios) {
+      const r = parsearRetrato(u.fotoPerfil);
+      expect(r).not.toBeNull();
+      expect(r.genero).toBe(generoDeNombre(u.nombre));
+    }
+    const fotos = usuarios.map((u) => u.fotoPerfil);
+    expect(new Set(fotos).size).toBe(fotos.length);
+    expect(fotos.filter((f) => RETRATOS_ELENCO.includes(f))).toEqual([]);
+
+    // Alumnos y egresados: la misma URL en Usuario y Perfil.
+    const alumnos = usuarios.filter((u) => u.rol === 'alumno' || u.rol === 'egresado');
+    expect(alumnos).toHaveLength(ALUMNOS_COUNT);
+    const perfiles = await Perfil.findAll({ where: { usuarioId: alumnos.map((u) => u.id) }, attributes: ['usuarioId', 'fotoPerfil'] });
+    expect(perfiles).toHaveLength(ALUMNOS_COUNT);
+    for (const p of perfiles) {
+      expect(p.fotoPerfil).toBe(alumnos.find((u) => u.id === p.usuarioId).fotoPerfil);
+    }
+  });
+
+  test('fotos y logos determinísticos: reseedear conserva la foto de cada identidad y el logo de cada empresa', async () => {
+    const leer = async () => ({
+      fotos: Object.fromEntries((await Usuario.findAll({
+        where: { email: { [Op.iLike]: `%@${DOMINIO}` } }, attributes: ['email', 'fotoPerfil'],
+      })).map((u) => [u.email, u.fotoPerfil])),
+      logos: Object.fromEntries((await Empresa.findAll({
+        where: { cuit: { [Op.like]: `${CUIT_PREFIJO}%` } }, attributes: ['cuit', 'logo'],
+      })).map((e) => [e.cuit, e.logo])),
+    });
+    await ejecutarSeedInstitucional({ verbose: false });
+    const antes = await leer();
+    await ejecutarSeedInstitucional({ verbose: false });
+    expect(await leer()).toEqual(antes);
   });
 
   test('nivel de confianza determinístico: 15 estándar + 5 de confianza, siempre las mismas empresas', async () => {

@@ -10,8 +10,9 @@
  * y siembra únicamente su propio namespace (dominios de email distintos).
  *
  * Crea (namespace `@institucional.invalid`, nunca resuelve — RFC 2606):
- *   - 20 empresas, cada una con razón social + logo (URL https externa,
- *     nunca un objeto R2/Archivo) y CUIT determinístico único. Nivel de
+ *   - 20 empresas, cada una con razón social + logo corporativo ORIGINAL
+ *     (SVG estático del frontend, ver demoIdentidad.js — nunca un objeto
+ *     R2/Archivo ni una marca real) y CUIT determinístico único. Nivel de
  *     confianza DETERMINÍSTICO: 15 estándar y 5 de confianza (1 de cada 4,
  *     ver esConfiable) — siempre las mismas al reseedear.
  *   - 1 admin_empresa + entre 1 y 3 reclutadores por empresa (39 reclutadores
@@ -19,6 +20,11 @@
  *     (razón social + logo) — el nombre/apellido de la persona queda como
  *     dato secundario "Responsable de cuenta".
  *   - 80 alumnos/egresados con Perfil básico.
+ *   - Una foto de perfil por persona (admin_empresa, reclutadores, alumnos y
+ *     egresados), coherente con su nombre y distinta de las demás: catálogo
+ *     curado + asignador determinístico de demoIdentidad.js, que además
+ *     reserva las fotos del elenco de seedPresentacion.js. En alumnos y
+ *     egresados la misma URL va a Usuario.fotoPerfil y Perfil.fotoPerfil.
  *   - 1 oferta por reclutador (39 en total). `creadaPorUsuarioId` (nombre
  *     histórico: hoy es el RECLUTADOR RESPONSABLE de la oferta) es siempre un
  *     reclutador de esa empresa, nunca un admin_empresa.
@@ -83,6 +89,10 @@ const {
 } = require('../models');
 const { areas, habilidadesPorArea, carreras, rubroACarreras } = require('../data/catalogos.json');
 const { digitoVerificadorCuit } = require('../validators/common.validator');
+const { crearAsignadorRetratos, logoDemo } = require('./demoIdentidad');
+// Solo constantes (fotos del elenco): este seed sigue sin depender de que
+// seedPresentacion haya corrido.
+const { RETRATOS_ELENCO } = require('./seedPresentacion');
 
 // ── Namespace y escala ───────────────────────────────────────────────────────
 
@@ -140,7 +150,6 @@ const EMPRESA_SUFIJOS = [
   'Software', 'Networks', 'Data',
 ];
 const RUBROS = Object.keys(rubroACarreras);
-const LOGO_COLORES = ['1e3a5f', '5f1e3a', '3a5f1e', '5f3a1e', '1e5f3a', '3a1e5f'];
 
 const nombreCompleto = (idx) => `${NOMBRES[idx % NOMBRES.length]} ${APELLIDOS[(idx * 7) % APELLIDOS.length]}`;
 const razonSocial = (i) => `${EMPRESA_PREFIJOS[i]} ${EMPRESA_SUFIJOS[i % EMPRESA_SUFIJOS.length]}`;
@@ -155,14 +164,37 @@ function cuitEmpresa(i) {
     if (dv !== null && ++encontrados === i) return `${base}${dv}`;
   }
 }
-const logoUrl = (nombre, i) =>
-  `https://ui-avatars.com/api/?name=${encodeURIComponent(nombre)}&background=${LOGO_COLORES[i % LOGO_COLORES.length]}&color=fff&size=150&bold=true&format=png`;
 
 // ── Emails (namespace) ──────────────────────────────────────────────────────
 
 const emailAdminEmpresa = (i) => `empresa${String(i + 1).padStart(2, '0')}.admin@${DOMINIO}`;
 const emailReclutador = (i, r) => `empresa${String(i + 1).padStart(2, '0')}.reclutador${String(r + 1).padStart(2, '0')}@${DOMINIO}`;
 const emailAlumno = (n) => `alumno${String(n + 1).padStart(3, '0')}@${DOMINIO}`;
+
+/**
+ * Identidad visual del dataset, por identificador EXACTO: foto de cada
+ * persona (email → URL) y logo de cada empresa (CUIT → ruta). Única fuente de
+ * verdad: la usa sembrar() y también migrarIdentidadDemo.js, para que una
+ * base ya sembrada quede igual que una sembrada de cero. Recorre las personas
+ * en el mismo orden de creación que sembrar() (admin y reclutadores de cada
+ * empresa, después los alumnos), así el asignador produce las mismas fotos.
+ */
+function identidadInstitucional() {
+  const asignar = crearAsignadorRetratos({ reservados: RETRATOS_ELENCO });
+  const fotos = new Map();
+  const logos = new Map();
+  for (let i = 0; i < EMPRESAS_COUNT; i++) {
+    fotos.set(emailAdminEmpresa(i), asignar(NOMBRES[i % NOMBRES.length], 'adulto'));
+    logos.set(cuitEmpresa(i), logoDemo(razonSocial(i)));
+    for (let r = 0; r < reclutadoresPorEmpresa(i); r++) {
+      fotos.set(emailReclutador(i, r), asignar(NOMBRES[(i + r + 5) % NOMBRES.length], 'adulto'));
+    }
+  }
+  for (let n = 0; n < ALUMNOS_COUNT; n++) {
+    fotos.set(emailAlumno(n), asignar(NOMBRES[(n + 2) % NOMBRES.length], 'joven'));
+  }
+  return { fotos, logos };
+}
 
 // ── Limpieza (idempotencia) ──────────────────────────────────────────────────
 
@@ -273,6 +305,10 @@ async function sembrar(transaction) {
   const hash = await bcrypt.hash(passwordAleatoria, 12);
   const base = { password: hash, activo: true, habilitado: true };
 
+  // Fotos: mismo orden de creación → mismas fotos en cada corrida. Nunca
+  // repite una foto del elenco de presentación.
+  const { fotos } = identidadInstitucional();
+
   // ── Reloj lógico: solo avanza (decrece "días atrás"). Cada llamada a
   // tick() se usa para timestampear la entidad que se crea en ESE momento
   // del script — como siempre se llama en orden de dependencia (empresa →
@@ -293,14 +329,17 @@ async function sembrar(transaction) {
     const nombreEmpresa = razonSocial(i);
     const tEmpresa = tick(1, 3);
 
+    const nombreAdmin = NOMBRES[i % NOMBRES.length];
     const admin = await Usuario.create({
       ...base,
       rol: 'empresa',
-      nombre: NOMBRES[i % NOMBRES.length],
+      nombre: nombreAdmin,
       apellido: APELLIDOS[(i * 11) % APELLIDOS.length],
       email: emailAdminEmpresa(i),
       ubicacion: `${CIUDADES[i % CIUDADES.length]}, Buenos Aires`,
-      fotoPerfil: `https://i.pravatar.cc/150?img=${(i % 70) + 1}`,
+      // Foto personal del responsable de cuenta (dato secundario): como
+      // cuenta de empresa, la UI muestra el logo y la razón social.
+      fotoPerfil: fotos.get(emailAdminEmpresa(i)),
       createdAt: tEmpresa,
       ultimoAcceso: tick(0, 2),
     }, { transaction });
@@ -316,8 +355,8 @@ async function sembrar(transaction) {
       telefono: `+5411${4000 + i}${String(2000 + i).padStart(4, '0')}`, // canónico: +54 + 10 dígitos
       direccion: `Calle ${100 + i * 7}`,
       ciudad: CIUDADES[i % CIUDADES.length],
-      // Logo por URL https externa — nunca un objeto R2 ni fila Archivo.
-      logo: logoUrl(nombreEmpresa, i),
+      // Logo SVG original servido por el frontend — nunca un objeto R2 ni fila Archivo.
+      logo: logoDemo(nombreEmpresa),
       estadoAprobacion: 'aprobada',
       nivelConfianza: confiable ? 'confiable' : 'estandar', // explícito, nunca el default
       aprobadaPorUsuarioId: null, // independiente del admin real, igual criterio que seedPresentacion
@@ -334,14 +373,15 @@ async function sembrar(transaction) {
     const reclutadores = [];
     for (let r = 0; r < numReclutadores; r++) {
       const tReclutador = tick(1, 4);
+      const nombreReclutador = NOMBRES[(i + r + 5) % NOMBRES.length];
       const reclutador = await Usuario.create({
         ...base,
         rol: 'empresa',
-        nombre: NOMBRES[(i + r + 5) % NOMBRES.length],
+        nombre: nombreReclutador,
         apellido: APELLIDOS[(i * 3 + r * 13) % APELLIDOS.length],
         email: emailReclutador(i, r),
         ubicacion: `${CIUDADES[(i + r) % CIUDADES.length]}, Buenos Aires`,
-        fotoPerfil: `https://i.pravatar.cc/150?img=${((i * 3 + r) % 70) + 1}`,
+        fotoPerfil: fotos.get(emailReclutador(i, r)),
         createdAt: tReclutador,
         ultimoAcceso: tick(0, 3),
       }, { transaction });
@@ -419,14 +459,16 @@ async function sembrar(transaction) {
     const rol = n % 4 === 0 ? 'egresado' : 'alumno';
     const carrera = carreras[n % carreras.length];
     const tAlumno = tick(1, 3);
+    const nombreAlumno = NOMBRES[(n + 2) % NOMBRES.length];
+    const foto = fotos.get(emailAlumno(n));
     const alumno = await Usuario.create({
       ...base,
       rol,
-      nombre: NOMBRES[(n + 2) % NOMBRES.length],
+      nombre: nombreAlumno,
       apellido: APELLIDOS[(n * 5 + 3) % APELLIDOS.length],
       email: emailAlumno(n),
       ubicacion: `${CIUDADES[n % CIUDADES.length]}, Buenos Aires`,
-      fotoPerfil: `https://i.pravatar.cc/150?img=${(n % 70) + 1}`,
+      fotoPerfil: foto,
       createdAt: tAlumno,
       ultimoAcceso: nuncaIngreso(n) ? null : tick(0, 4),
     }, { transaction });
@@ -438,6 +480,7 @@ async function sembrar(transaction) {
       habilidades: (habilidadesPorArea[areas[n % areas.length]] || []).slice(0, 3),
       disponibilidad: 'inmediata',
       visibilidadPerfil: true,
+      fotoPerfil: foto, // sincronizada con Usuario.fotoPerfil
       // Sin CV ficticio: cvPath/cvArchivoId quedan null (cero archivos, sección 5).
       createdAt: tAlumno,
     }, { transaction });
@@ -661,6 +704,7 @@ module.exports = {
   CUIT_PREFIJO,
   CUIT_PREFIJO_LEGACY,
   cuitEmpresa,
+  identidadInstitucional,
   EMPRESAS_COUNT,
   ALUMNOS_COUNT,
 };

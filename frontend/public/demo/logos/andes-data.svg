@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Andes Data">
+  <title>Andes Data</title>
+  <rect width="128" height="128" fill="#1E3A8A"/>
+  <path d="M10 100 L50 40 L90 100 Z" fill="#FFFFFF"/>
+  <path d="M56 100 L84 58 L118 100 Z" fill="#93C5FD"/>
+  <path d="M50 40 L62 58 L56 62 L50 56 L44 62 L38 58 Z" fill="#1E3A8A" opacity="0.25"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Nexo Soluciones">
+  <title>Nexo Soluciones</title>
+  <rect width="128" height="128" fill="#4B2E83"/>
+  <path d="M40 84 L88 84 L64 42 Z" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="40" cy="84" r="12" fill="#FFFFFF"/>
+  <circle cx="88" cy="84" r="12" fill="#FFFFFF"/>
+  <circle cx="64" cy="42" r="12" fill="#C4B5FD"/>
+</svg>

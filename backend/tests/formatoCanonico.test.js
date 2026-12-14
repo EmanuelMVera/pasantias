@@ -60,8 +60,8 @@ describe('Formato canónico — reglas', () => {
   });
 
   test('texto: trim + espacios colapsados sin cambiar mayúsculas; multilínea conserva saltos', () => {
-    expect(normalizarEspacios('  Peter   Parker  ')).toBe('Peter Parker');
-    expect(normalizarEspacios(' S.H.I.E.L.D. ')).toBe('S.H.I.E.L.D.');
+    expect(normalizarEspacios('  Tomás   González  ')).toBe('Tomás González');
+    expect(normalizarEspacios(' Nexo S.R.L. ')).toBe('Nexo S.R.L.');
     expect(normalizarEspacios("McDonald's  iOS")).toBe("McDonald's iOS");
     expect(normalizarEspacios('línea 1\n  línea 2')).toBe('línea 1\n  línea 2');
   });

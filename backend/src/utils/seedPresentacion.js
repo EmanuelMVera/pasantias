@@ -1,36 +1,40 @@
 /**
  * seedPresentacion.js — Escenario DIRIGIDO de demo: la historia navegable de
- * la empresa "S.H.I.E.L.D.", pensada para mostrarla a mano.
+ * la empresa "NovaBridge Soluciones IT", pensada para mostrarla a mano.
  *
- * Los nombres del elenco son referencias reconocibles para la exposición,
- * pero todo lo demás es una bolsa de empleo profesional: ofertas, perfiles,
- * chats y notificaciones realistas, sin vocabulario temático. Sin fotos ni
- * logos de terceros: los avatares usan el fallback de iniciales.
+ * Todas las identidades son FICTICIAS (nombres y apellidos habituales en
+ * Argentina) y el contenido es el de una bolsa de empleo profesional:
+ * ofertas, perfiles, chats y notificaciones realistas. Cada persona con
+ * cuenta tiene una fotografía de perfil y la empresa un logo corporativo
+ * original (ver demoIdentidad.js); el Avatar conserva el fallback de
+ * iniciales si una imagen no carga.
  *
  * Tres cuentas públicas de login (las únicas que muestra LoginPage):
  *
- *   empresa@demo.com     → Nick Fury, administrador de empresa (admin_empresa)
- *   reclutador@demo.com  → Tony Stark, reclutador (el de la historia principal)
- *   alumno@demo.com      → Peter Parker, alumno con perfil completo
+ *   empresa@demo.com     → Marcelo Fernández, administrador de empresa (admin_empresa)
+ *   reclutador@demo.com  → Nicolás Martínez, reclutador (el de la historia principal)
+ *   alumno@demo.com      → Tomás González, alumno con perfil completo
  *
  * Más el resto del elenco, en el namespace reservado `@demo.invalid` (no se
  * muestran en LoginPage ni en GET /api/demo/status):
  *
- *   thor.odinson@demo.invalid  → Thor Odinson, segundo reclutador activo
- *   steve.rogers@demo.invalid  → Steve Rogers, tercer reclutador activo
- *   <nombre>@demo.invalid      → 10 candidatos sintéticos (CANDIDATOS_SINTETICOS)
+ *   federico.romero@demo.invalid   → Federico Romero, segundo reclutador activo
+ *   santiago.herrera@demo.invalid  → Santiago Herrera, tercer reclutador activo
+ *   <nombre>@demo.invalid          → 10 candidatos sintéticos (CANDIDATOS_SINTETICOS)
  *
- * Equipo de S.H.I.E.L.D.: 1 cuenta administradora (Nick Fury) + 3 reclutadores
- * activos (Tony, Thor y Steve) + 1 solicitud de reclutador pendiente (Sam Wilson).
+ * Equipo de NovaBridge: 1 cuenta administradora (Marcelo Fernández) + 3
+ * reclutadores activos (Nicolás, Federico y Santiago) + 1 solicitud de
+ * reclutador pendiente (Sebastián Torres).
  *
- * El escenario ANTERIOR (Delta Innovación IT, Lucía Ferrari, candidatoNN) se
- * limpia también, por identificadores exactos (ver LEGACY_PRESENTACION).
+ * Los escenarios ANTERIORES (Delta Innovación IT / Lucía Ferrari / candidatoNN,
+ * y la versión con la empresa "S.H.I.E.L.D." y su elenco) se limpian también,
+ * por identificadores exactos (ver LEGACY_PRESENTACION).
  *
  * RESPONSABLE DE UNA OFERTA: `Oferta.creadaPorUsuarioId` conserva su nombre
  * histórico pero hoy significa "reclutador RESPONSABLE ACTUAL de la oferta":
  * de él depende quién gestiona los candidatos, quién recibe las postulaciones
  * nuevas y con quién se habilita el chat. Por eso en este escenario:
- *   - toda oferta tiene como responsable a un RECLUTADOR activo (Tony, Thor o Steve);
+ *   - toda oferta tiene como responsable a un RECLUTADOR activo (Nicolás, Federico o Santiago);
  *   - nunca al admin_empresa (gobierna y supervisa, no opera);
  *   - y hay EXACTAMENTE UNA oferta histórica sin responsable (NULL), a
  *     propósito, para mostrar "Sin responsable asignado" y la acción de
@@ -47,27 +51,28 @@
  * notificaciones, ni auditoría, ni como aprobador de la empresa). `Empresa.
  * aprobadaPorUsuarioId` queda en NULL (independiente del admin real).
  *
- * Tampoco crea archivos ficticios: no hay fila `Archivo` para CV ni logo (los
- * bytes no existirían en Render/R2 real). El logo de la empresa demo es una
- * URL https externa estable (ver LOGO_EMPRESA_URL); el alumno demo queda sin
- * CV cargado (el perfil lo indica explícitamente en la UI).
+ * Tampoco crea archivos ficticios: no hay fila `Archivo` para CV, foto ni logo
+ * (los bytes no existirían en Render/R2 real). El logo de la empresa demo es
+ * un SVG estático del frontend (LOGO_EMPRESA_URL) y las fotos, URLs https
+ * estables de un catálogo de retratos (demoIdentidad.js); el alumno demo
+ * queda sin CV cargado (el perfil lo indica explícitamente en la UI).
  *
  * Además siembra: 1 empresa aprobada (nivel de confianza estándar, explícito)
- * + logo por URL externa, 7 ofertas cubriendo ciclo de vida (activa/pausada/
+ * + logo, 7 ofertas cubriendo ciclo de vida (activa/pausada/
  * cerrada) y moderación (aprobada/pendiente/rechazada, ejes independientes),
  * 16 postulaciones con historial de estados (3 del alumno demo + 13 del pool
  * de candidatos sintéticos, repartidas en todo el embudo), conversaciones de
  * chat, notificaciones, solicitudes de reclutador y de empresa, y registros
  * de auditoría (activity_logs).
  *
- * HISTORIA PRINCIPAL de la exposición (ver HISTORIA_PRINCIPAL): Tony crea
- * "Pasante en Desarrollo Frontend (React)" → el instituto la aprueba → Peter
- * se postula → Tony lo lleva por en_revision → preseleccionado → entrevista →
- * contratado. Historial, chat Tony ↔ Peter, notificaciones de ambos y
- * auditoría cuentan esa misma historia con fechas coherentes. Peter tiene
- * además Backend (Tony, en revisión) y UX/UI (Steve, no seleccionado), y no
- * está contratado en ninguna otra oferta. Thor y Steve tienen sus propios
- * procesos y contrataciones (Harley Keener en QA, Kamala Khan en UX/UI).
+ * HISTORIA PRINCIPAL de la exposición (ver HISTORIA_PRINCIPAL): Nicolás crea
+ * "Pasante en Desarrollo Frontend (React)" → el instituto la aprueba → Tomás
+ * se postula → Nicolás lo lleva por en_revision → preseleccionado → entrevista →
+ * contratado. Historial, chat Nicolás ↔ Tomás, notificaciones de ambos y
+ * auditoría cuentan esa misma historia con fechas coherentes. Tomás tiene
+ * además Backend (Nicolás, en revisión) y UX/UI (Santiago, no seleccionado), y no
+ * está contratado en ninguna otra oferta. Federico y Santiago tienen sus propios
+ * procesos y contrataciones (Lautaro Acosta en QA, Julieta Medina en UX/UI).
  * showcaseStatus.js la valida.
  *
  * Autocontenido: crea todo su elenco, no depende de ningún otro seed.
@@ -103,6 +108,7 @@ const { Op } = require('sequelize');
 
 const { config } = require('../config/env');
 const { bloquearSiProd, exigirMigracionesAlDia } = require('./seedGuards');
+const { retrato, logoDemo } = require('./demoIdentidad');
 const models = require('../models');
 const {
   sequelize,
@@ -130,37 +136,56 @@ const PASSWORD = 'Demo1234!'; // solo para las cuentas de este escenario — el 
 // nunca se vuelve a crear (ver limpiarLegacySistemaDemo).
 const LEGACY_ADMIN_EMAIL = 'sistema@demo.com';
 
-const EMP_ADMIN = { email: 'empresa@demo.com',    nombre: 'Nick',  apellido: 'Fury' };
-const RECLUTA   = { email: 'reclutador@demo.com', nombre: 'Tony',  apellido: 'Stark' };
-const ALUMNO    = { email: 'alumno@demo.com',     nombre: 'Peter', apellido: 'Parker' };
+// `foto`: retrato del catálogo curado (demoIdentidad.js), asignado a mano a
+// cada identidad — coherente con su nombre y su rol, estable entre corridas.
+const EMP_ADMIN = { email: 'empresa@demo.com',    nombre: 'Marcelo', apellido: 'Fernández', foto: retrato('M', 13) };
+const RECLUTA   = { email: 'reclutador@demo.com', nombre: 'Nicolás', apellido: 'Martínez',  foto: retrato('M', 61) };
+const ALUMNO    = { email: 'alumno@demo.com',     nombre: 'Tomás',   apellido: 'González',  foto: retrato('M', 43) };
 
 // Reclutadores 2 y 3, ACTIVOS. Namespace `@demo.invalid`: son parte del
 // escenario pero NO cuentas públicas (no aparecen en LoginPage ni en
 // GET /api/demo/status). Muestran un equipo real y la reasignación de ofertas.
-const RECLUTA_2 = { email: 'thor.odinson@demo.invalid', nombre: 'Thor',  apellido: 'Odinson' };
-const RECLUTA_3 = { email: 'steve.rogers@demo.invalid', nombre: 'Steve', apellido: 'Rogers' };
+const RECLUTA_2 = { email: 'federico.romero@demo.invalid',  nombre: 'Federico', apellido: 'Romero',  foto: retrato('M', 20) };
+const RECLUTA_3 = { email: 'santiago.herrera@demo.invalid', nombre: 'Santiago', apellido: 'Herrera', foto: retrato('M', 88) };
 
-// Solicitud de reclutador PENDIENTE (todavía no tiene cuenta de usuario).
-const SOLICITUD_RECLUTADOR_PENDIENTE = { nombre: 'Sam', apellido: 'Wilson', email: 'sam.wilson@demo.invalid' };
+// Solicitud de reclutador PENDIENTE (todavía no tiene cuenta de usuario, por
+// eso tampoco foto).
+const SOLICITUD_RECLUTADOR_PENDIENTE = { nombre: 'Sebastián', apellido: 'Torres', email: 'sebastian.torres@demo.invalid' };
 
-const RAZON_SOCIAL = 'S.H.I.E.L.D.';
+const RAZON_SOCIAL = 'NovaBridge Soluciones IT';
 
-// Escenario ANTERIOR de este mismo seed (antes de 2026-10-04). Identificadores
-// EXACTOS — nunca patrones — para que limpiar() no deje "Delta Innovación IT"
-// conviviendo con S.H.I.E.L.D. después de un reset sobre una base vieja.
+// Escenarios ANTERIORES de este mismo seed. Identificadores EXACTOS — nunca
+// patrones — para que limpiar() no deje una empresa o un elenco viejo
+// conviviendo con el actual después de un reset sobre una base vieja:
+//   - antes de 2026-10-04: "Delta Innovación IT", Lucía Ferrari, candidatoNN;
+//   - antes de 2026-12-14: "S.H.I.E.L.D." y su elenco (emails de abajo). Los
+//     nombres viejos quedan SOLO acá, como identificadores de limpieza.
 const LEGACY_PRESENTACION = {
-  razonesSociales: ['Delta Innovación IT'],
+  razonesSociales: ['Delta Innovación IT', 'S.H.I.E.L.D.'],
   // CUIT anterior de la empresa demo (sin dígito verificador válido): el reset
-  // lo reconoce para no dejar una S.H.I.E.L.D. duplicada.
+  // lo reconoce para no dejar la empresa demo duplicada.
   cuits: ['30712345689'],
   emails: [
     'lucia.ferrari@demo.invalid',
     ...Array.from({ length: 10 }, (_, i) => `candidato${String(i + 1).padStart(2, '0')}@demo.invalid`),
+    // Elenco anterior (reclutadores 2/3 y los 10 candidatos sintéticos).
+    'thor.odinson@demo.invalid',
+    'steve.rogers@demo.invalid',
+    'kate.bishop@demo.invalid',
+    'miles.morales@demo.invalid',
+    'america.chavez@demo.invalid',
+    'riri.williams@demo.invalid',
+    'shuri@demo.invalid',
+    'cassie.lang@demo.invalid',
+    'billy.maximoff@demo.invalid',
+    'harley.keener@demo.invalid',
+    'tommy.maximoff@demo.invalid',
+    'kamala.khan@demo.invalid',
   ],
 };
 
-// Historia principal de la demo (ver cabecera): la oferta de Tony en la que
-// Peter recorre todo el flujo guiado. La consume showcaseStatus.js.
+// Historia principal de la demo (ver cabecera): la oferta de Nicolás en la que
+// Tomás recorre todo el flujo guiado. La consume showcaseStatus.js.
 const HISTORIA_PRINCIPAL = {
   ofertaTitulo: 'Pasante en Desarrollo Frontend (React)',
   cadena: ['en_revision', 'preseleccionado', 'entrevista', 'contratado'],
@@ -184,32 +209,34 @@ const SOLICITUD_EMPRESA_EMAIL = 'registro@nubecode.demo';
 // `n` es el índice estable que usa poolPlan (más abajo). Cada perfil encaja
 // profesionalmente con las ofertas a las que se postula.
 const CANDIDATOS_SINTETICOS = [
-  { n: 1,  nombre: 'Kate',    apellido: 'Bishop',   email: 'kate.bishop@demo.invalid',    rol: 'alumno',   carrera: 'Tecnicatura Superior en Programación',         ciudad: 'Avellaneda',      area: 'Desarrollo Web',             habilidades: ['JavaScript', 'React', 'Testing', 'Documentación técnica'] },
-  { n: 2,  nombre: 'Miles',   apellido: 'Morales',  email: 'miles.morales@demo.invalid',  rol: 'alumno',   carrera: 'Tecnicatura Superior en Programación', ciudad: 'Quilmes',         area: 'Desarrollo Web',             habilidades: ['JavaScript', 'React', 'CSS', 'Testing'] },
-  { n: 3,  nombre: 'America', apellido: 'Chavez',   email: 'america.chavez@demo.invalid', rol: 'alumno',   carrera: 'Tecnicatura en Redes y Telecomunicaciones',    ciudad: 'Lanús',           area: 'Redes y Telecomunicaciones', habilidades: ['TCP/IP', 'Linux', 'Soporte técnico'] },
-  { n: 4,  nombre: 'Riri',    apellido: 'Williams', email: 'riri.williams@demo.invalid',  rol: 'alumno',   carrera: 'Tecnicatura Superior en Programación',         ciudad: 'Avellaneda',      area: 'Programación',               habilidades: ['Node.js', 'Express', 'SQL', 'APIs REST'] },
-  { n: 5,  nombre: 'Shuri',   apellido: '',         email: 'shuri@demo.invalid',          rol: 'alumno',   carrera: 'Tecnicatura Superior en Programación', ciudad: 'Lomas de Zamora', area: 'Programación',               habilidades: ['Python', 'SQL', 'Node.js', 'PostgreSQL'] },
-  { n: 6,  nombre: 'Cassie',  apellido: 'Lang',     email: 'cassie.lang@demo.invalid',    rol: 'alumno',   carrera: 'Tecnicatura Superior en Programación',         ciudad: 'Lanús',           area: 'Programación',               habilidades: ['Testing', 'JavaScript', 'Node.js', 'Automatización'] },
-  { n: 7,  nombre: 'Billy',   apellido: 'Maximoff', email: 'billy.maximoff@demo.invalid', rol: 'alumno',   carrera: 'Tecnicatura en Redes y Telecomunicaciones',    ciudad: 'Banfield',        area: 'Programación',               habilidades: ['Testing', 'Linux', 'Soporte técnico'] },
-  { n: 8,  nombre: 'Harley',  apellido: 'Keener',   email: 'harley.keener@demo.invalid',  rol: 'egresado', carrera: 'Tecnicatura Superior en Programación', ciudad: 'Quilmes',         area: 'Programación',               habilidades: ['Testing', 'JavaScript', 'Playwright', 'Git'] },
-  { n: 9,  nombre: 'Tommy',   apellido: 'Maximoff', email: 'tommy.maximoff@demo.invalid', rol: 'alumno',   carrera: 'Tecnicatura en Redes y Telecomunicaciones',    ciudad: 'Berazategui',     area: 'Redes y Telecomunicaciones', habilidades: ['TCP/IP', 'Routing', 'Soporte técnico'] },
-  { n: 10, nombre: 'Kamala',  apellido: 'Khan',     email: 'kamala.khan@demo.invalid',    rol: 'egresado', carrera: 'Tecnicatura Superior en Programación',         ciudad: 'Wilde',           area: 'Desarrollo Web',             habilidades: ['Figma', 'UX Research', 'Prototipado', 'CSS'] },
+  { n: 1,  nombre: 'Sofía',     apellido: 'Ramírez', email: 'sofia.ramirez@demo.invalid',   foto: retrato('F', 42), rol: 'alumno',   carrera: 'Tecnicatura Superior en Programación',         ciudad: 'Avellaneda',      area: 'Desarrollo Web',             habilidades: ['JavaScript', 'React', 'Testing', 'Documentación técnica'] },
+  { n: 2,  nombre: 'Joaquín',   apellido: 'Morales', email: 'joaquin.morales@demo.invalid', foto: retrato('M', 62), rol: 'alumno',   carrera: 'Tecnicatura Superior en Programación', ciudad: 'Quilmes',         area: 'Desarrollo Web',             habilidades: ['JavaScript', 'React', 'CSS', 'Testing'] },
+  { n: 3,  nombre: 'Valentina', apellido: 'Chávez',  email: 'valentina.chavez@demo.invalid', foto: retrato('F', 27), rol: 'alumno',   carrera: 'Tecnicatura en Redes y Telecomunicaciones',    ciudad: 'Lanús',           area: 'Redes y Telecomunicaciones', habilidades: ['TCP/IP', 'Linux', 'Soporte técnico'] },
+  { n: 4,  nombre: 'Camila',    apellido: 'Benítez', email: 'camila.benitez@demo.invalid',  foto: retrato('F', 66), rol: 'alumno',   carrera: 'Tecnicatura Superior en Programación',         ciudad: 'Avellaneda',      area: 'Programación',               habilidades: ['Node.js', 'Express', 'SQL', 'APIs REST'] },
+  { n: 5,  nombre: 'Martina',   apellido: 'Castro',  email: 'martina.castro@demo.invalid',  foto: retrato('F', 90), rol: 'alumno',   carrera: 'Tecnicatura Superior en Programación', ciudad: 'Lomas de Zamora', area: 'Programación',               habilidades: ['Python', 'SQL', 'Node.js', 'PostgreSQL'] },
+  { n: 6,  nombre: 'Lucía',     apellido: 'Navarro', email: 'lucia.navarro@demo.invalid',   foto: retrato('F', 81), rol: 'alumno',   carrera: 'Tecnicatura Superior en Programación',         ciudad: 'Lanús',           area: 'Programación',               habilidades: ['Testing', 'JavaScript', 'Node.js', 'Automatización'] },
+  { n: 7,  nombre: 'Mateo',     apellido: 'Álvarez', email: 'mateo.alvarez@demo.invalid',   foto: retrato('M', 28), rol: 'alumno',   carrera: 'Tecnicatura en Redes y Telecomunicaciones',    ciudad: 'Banfield',        area: 'Programación',               habilidades: ['Testing', 'Linux', 'Soporte técnico'] },
+  { n: 8,  nombre: 'Lautaro',   apellido: 'Acosta',  email: 'lautaro.acosta@demo.invalid',  foto: retrato('M', 47), rol: 'egresado', carrera: 'Tecnicatura Superior en Programación', ciudad: 'Quilmes',         area: 'Programación',               habilidades: ['Testing', 'JavaScript', 'Playwright', 'Git'] },
+  { n: 9,  nombre: 'Bruno',     apellido: 'Álvarez', email: 'bruno.alvarez@demo.invalid',   foto: retrato('M', 22), rol: 'alumno',   carrera: 'Tecnicatura en Redes y Telecomunicaciones',    ciudad: 'Berazategui',     area: 'Redes y Telecomunicaciones', habilidades: ['TCP/IP', 'Routing', 'Soporte técnico'] },
+  { n: 10, nombre: 'Julieta',   apellido: 'Medina',  email: 'julieta.medina@demo.invalid',  foto: retrato('F', 75), rol: 'egresado', carrera: 'Tecnicatura Superior en Programación',         ciudad: 'Wilde',           area: 'Desarrollo Web',             habilidades: ['Figma', 'UX Research', 'Prototipado', 'CSS'] },
 ];
 const CANDIDATO_EMAILS = CANDIDATOS_SINTETICOS.map((c) => c.email);
 const nombreCompleto = (u) => `${u.nombre} ${u.apellido ?? ''}`.trim();
 
-// URL https externa estable para el logo de la empresa demo — nunca un
-// objeto R2 ni una fila Archivo (sección 5 del pedido: sin almacenar
-// recursos demo en el storage real). ui-avatars.com (el mismo servicio de
-// siempre) genera un logo NEUTRO de iniciales "SH" — nunca un logo oficial.
-const LOGO_EMPRESA_URL = 'https://ui-avatars.com/api/?name=S+H&background=1e3a5f&color=fff&size=150&bold=true&format=png';
+// Todas las fotos del elenco (una por persona con cuenta). seedInstitucional
+// las reserva para no repetirlas en su dataset.
+const RETRATOS_ELENCO = [EMP_ADMIN, RECLUTA, ALUMNO, RECLUTA_2, RECLUTA_3, ...CANDIDATOS_SINTETICOS].map((p) => p.foto);
+
+// Logo corporativo ORIGINAL (SVG estático del frontend, ver demoIdentidad.js)
+// — nunca un objeto R2 ni una fila Archivo, nunca una marca real.
+const LOGO_EMPRESA_URL = logoDemo(RAZON_SOCIAL);
 
 // Las 3 cuentas públicas (LoginPage / GET /api/demo/status).
 const LOGIN_EMAILS = [EMP_ADMIN.email, RECLUTA.email, ALUMNO.email];
 
 // TODO el elenco del escenario: alcance de limpiar() y de showcaseStatus.js.
 // GET /api/demo/status usa EMP_ADMIN/RECLUTA/ALUMNO directamente (nunca esta
-// lista), así que ni Thor, ni Steve, ni los candidatos aparecen ahí.
+// lista), así que ni Federico, ni Santiago, ni los candidatos aparecen ahí.
 const OUR_EMAILS = [...LOGIN_EMAILS, RECLUTA_2.email, RECLUTA_3.email, ...CANDIDATO_EMAILS];
 
 // Log de progreso: ruidoso cuando se corre como script (`npm run db:seed:presentacion`),
@@ -351,7 +378,10 @@ async function sembrar(transaction) {
     email: EMP_ADMIN.email,
     telefono: '+541145552200',
     ubicacion: 'Buenos Aires',
-    fotoPerfil: null, // sin fotos de terceros: el Avatar muestra las iniciales
+    // Foto personal (la ven los listados del admin del sistema); como cuenta
+    // de empresa, la UI muestra el logo y la razón social (EmpresaShell,
+    // Navbar, chat), igual que antes.
+    fotoPerfil: EMP_ADMIN.foto,
     ultimoAcceso: daysAgo(1, 17),
     createdAt: daysAgo(60),
   }, { transaction });
@@ -364,12 +394,12 @@ async function sembrar(transaction) {
     email: RECLUTA.email,
     telefono: '+541145552201',
     ubicacion: 'Lanús, Buenos Aires',
-    fotoPerfil: null, // sin fotos de terceros: el Avatar muestra las iniciales
+    fotoPerfil: RECLUTA.foto,
     ultimoAcceso: daysAgo(0, 12),
     createdAt: daysAgo(50),
   }, { transaction });
 
-  const thor = await Usuario.create({
+  const federico = await Usuario.create({
     ...base,
     rol: 'empresa',
     nombre: RECLUTA_2.nombre,
@@ -377,12 +407,12 @@ async function sembrar(transaction) {
     email: RECLUTA_2.email,
     telefono: '+541145552202',
     ubicacion: 'Quilmes, Buenos Aires',
-    fotoPerfil: null, // sin fotos de terceros: el Avatar muestra las iniciales
+    fotoPerfil: RECLUTA_2.foto,
     ultimoAcceso: daysAgo(1, 10),
     createdAt: daysAgo(38),
   }, { transaction });
 
-  const steve = await Usuario.create({
+  const santiago = await Usuario.create({
     ...base,
     rol: 'empresa',
     nombre: RECLUTA_3.nombre,
@@ -390,7 +420,7 @@ async function sembrar(transaction) {
     email: RECLUTA_3.email,
     telefono: '+541145552203',
     ubicacion: 'Buenos Aires',
-    fotoPerfil: null,
+    fotoPerfil: RECLUTA_3.foto,
     ultimoAcceso: daysAgo(2, 15),
     createdAt: daysAgo(46),
   }, { transaction });
@@ -403,7 +433,7 @@ async function sembrar(transaction) {
     email: ALUMNO.email,
     telefono: '+541161234567',
     ubicacion: 'Quilmes, Buenos Aires',
-    fotoPerfil: null, // sin fotos de terceros: el Avatar muestra las iniciales
+    fotoPerfil: ALUMNO.foto, // misma URL en Usuario y Perfil (navbar, perfil, chats, listados)
     ultimoAcceso: daysAgo(0, 20),
     createdAt: daysAgo(70),
   }, { transaction });
@@ -423,13 +453,13 @@ async function sembrar(transaction) {
     habilidades: ['JavaScript', 'React', 'HTML', 'CSS', 'Git', 'Node.js'],
     idiomas: ['Español nativo', 'Inglés B2 (lectura técnica fluida)'],
     certificaciones: ['Cisco NetAcad — Programming Essentials in Python', 'freeCodeCamp — Responsive Web Design'],
-    linkedin: 'https://linkedin.com/in/peter-parker-itb',
-    github: 'https://github.com/peterparker-itb',
-    portfolio: 'https://peterparker-itb.demo.invalid',
+    linkedin: 'https://linkedin.com/in/tomas-gonzalez-itb',
+    github: 'https://github.com/tomasgonzalez-itb',
+    portfolio: 'https://tomasgonzalez-itb.demo.invalid',
     // Sin CV ficticio: cvPath/cvArchivoId quedan null. El perfil muestra un
     // aviso genérico de CV faltante (frontend/src/pages/alumno/PerfilPage.jsx),
     // igual que para cualquier usuario real sin CV cargado.
-    fotoPerfil: null, // sin fotos de terceros: el Avatar muestra las iniciales
+    fotoPerfil: ALUMNO.foto, // sincronizada con Usuario.fotoPerfil
     areaInteres: 'Desarrollo Web',
     disponibilidad: 'inmediata',
     preferenciasLaborales:
@@ -456,20 +486,20 @@ async function sembrar(transaction) {
     razonSocial: RAZON_SOCIAL,
     cuit: EMPRESA_CUIT,
     descripcion:
-      'S.H.I.E.L.D. desarrolla soluciones tecnológicas y digitales para proyectos de alta complejidad. ' +
+      `${RAZON_SOCIAL} desarrolla soluciones tecnológicas y digitales para proyectos de alta complejidad. ` +
       'Trabajamos con equipos multidisciplinarios y promovemos la incorporación de estudiantes y ' +
       'jóvenes profesionales mediante programas de pasantías y primeras experiencias laborales.',
     rubro: 'Tecnología, seguridad e innovación',
-    sitioWeb: 'https://shield-tecnologia.demo.invalid',
+    sitioWeb: 'https://novabridge.demo.invalid',
     telefono: '+541145552200',
     direccion: 'Av. Corrientes 1450, piso 8',
     ciudad: 'Buenos Aires',
-    // Logo por URL https externa (sección 5 del pedido): no crea objeto R2 ni
-    // fila Archivo. `aprobadaPorUsuarioId` queda null: el escenario demo es
+    // Logo SVG original servido por el frontend (LOGO_EMPRESA_URL): no crea
+    // objeto R2 ni fila Archivo. `aprobadaPorUsuarioId` queda null: el escenario demo es
     // independiente del admin real (nunca expone quién aprobó realmente).
     logo: LOGO_EMPRESA_URL,
     estadoAprobacion: 'aprobada',
-    // Explícito (no el default de la columna): S.H.I.E.L.D. es una empresa ESTÁNDAR,
+    // Explícito (no el default de la columna): NovaBridge es una empresa ESTÁNDAR,
     // así sus ofertas y altas de reclutadores pasan por revisión institucional
     // y la demo puede mostrar ese flujo.
     nivelConfianza: 'estandar',
@@ -496,7 +526,7 @@ async function sembrar(transaction) {
 
   await EmpresaUsuario.create({
     empresaId: empresa.id,
-    usuarioId: thor.id,
+    usuarioId: federico.id,
     rolInterno: 'reclutador',
     activo: true,
     createdAt: daysAgo(38),
@@ -504,7 +534,7 @@ async function sembrar(transaction) {
 
   await EmpresaUsuario.create({
     empresaId: empresa.id,
-    usuarioId: steve.id,
+    usuarioId: santiago.id,
     rolInterno: 'reclutador',
     activo: true,
     createdAt: daysAgo(45),
@@ -538,7 +568,7 @@ async function sembrar(transaction) {
       estadoModeracion: 'aprobada',
       vistas: 148,
       cantidadVacantes: 2,
-      // Tony la crea hace 25 días; el instituto la aprueba (y queda
+      // Nicolás la crea hace 25 días; el instituto la aprueba (y queda
       // publicada) al día siguiente.
       fechaPublicacion: daysAgo(24, 13),
       fechaLimite: daysAgo(-20),
@@ -641,7 +671,7 @@ async function sembrar(transaction) {
       estadoModeracion: 'aprobada',
       vistas: 203,
       cantidadVacantes: 1,
-      // Posterior a la empresa (hace 60 días) y a la llegada de Steve (hace 45).
+      // Posterior a la empresa (hace 60 días) y a la llegada de Santiago (hace 45).
       fechaPublicacion: daysAgo(43),
       fechaLimite: daysAgo(20),
       createdAt: daysAgo(43),
@@ -673,14 +703,14 @@ async function sembrar(transaction) {
   // null A PROPÓSITO: es el único caso histórico "Sin responsable asignado",
   // para mostrar la acción de asignar responsable del administrador de empresa.
   // Cada responsable ya era parte del equipo cuando se publicó su oferta
-  // (Tony desde hace 50 días, Steve desde hace 45, Thor desde hace 38).
+  // (Nicolás desde hace 50 días, Santiago desde hace 45, Federico desde hace 38).
   const RESPONSABLE = {
-    frontend: reclutador,   // Tony  · activa   · aprobada (historia principal)
-    backend: reclutador,    // Tony  · activa   · aprobada
-    datos: reclutador,      // Tony  · activa   · pendiente de revisión
-    qa: thor,               // Thor  · activa   · aprobada (reasignada desde Tony)
-    soporte: thor,          // Thor  · pausada  · aprobada
-    ux: steve,              // Steve · cerrada  · aprobada
+    frontend: reclutador,   // Nicolás  · activa   · aprobada (historia principal)
+    backend: reclutador,    // Nicolás  · activa   · aprobada
+    datos: reclutador,      // Nicolás  · activa   · pendiente de revisión
+    qa: federico,           // Federico · activa   · aprobada (reasignada desde Nicolás)
+    soporte: federico,      // Federico · pausada  · aprobada
+    ux: santiago,           // Santiago · cerrada  · aprobada
     ciber: null,            // activa · rechazada — histórica, sin responsable
   };
 
@@ -710,7 +740,7 @@ async function sembrar(transaction) {
   //           flujo guiado (TRANSICIONES_POSTULACION), nunca saltos.
   //   pasos:  opcional, [{ dias, hora, nota }] por cada paso de la cadena, para
   //           las historias que necesitan una cronología exacta (la historia
-  //           principal Tony ↔ Peter). Sin `pasos`, la cadena avanza de a 2
+  //           principal Nicolás ↔ Tomás). Sin `pasos`, la cadena avanza de a 2
   //           días desde `diasBase`.
   async function postular({ usuario, oferta, estado, cartaPresentacion, notasEmpresa, cadena, diasBase, pasos, cvId }) {
     const momentos = cadena.map((_, i) => (pasos?.[i]
@@ -747,12 +777,12 @@ async function sembrar(transaction) {
     return post;
   }
 
-  // 6a. HISTORIA PRINCIPAL DE LA DEMO — Tony ↔ Peter en Frontend.
-  //   Tony crea "Pasante en Desarrollo Frontend (React)" (hace 25 días), el
-  //   instituto la aprueba (hace 24), Peter se postula (hace 14) y Tony lo
+  // 6a. HISTORIA PRINCIPAL DE LA DEMO — Nicolás ↔ Tomás en Frontend.
+  //   Nicolás crea "Pasante en Desarrollo Frontend (React)" (hace 25 días), el
+  //   instituto la aprueba (hace 24), Tomás se postula (hace 14) y Nicolás lo
   //   lleva por todo el flujo guiado hasta contratarlo (hace 5). Las fechas
   //   encajan con el chat (8a), las notificaciones (9a/9c) y la auditoría (10).
-  const postPeterFrontend = await postular({
+  const postTomasFrontend = await postular({
     usuario: alumno,
     oferta: ofertas.frontend,
     estado: 'contratado',
@@ -770,11 +800,11 @@ async function sembrar(transaction) {
     ],
   });
 
-  // 6b. Otras postulaciones del alumno demo — variedad (Backend con Tony, UX/UI
-  //     con Steve). Ninguna otra contratación: Peter queda contratado en una
+  // 6b. Otras postulaciones del alumno demo — variedad (Backend con Nicolás, UX/UI
+  //     con Santiago). Ninguna otra contratación: Tomás queda contratado en una
   //     sola oferta.
   // Se postuló antes de quedar contratado en Frontend; sigue sin revisar.
-  const postPeterBackend = await postular({
+  const postTomasBackend = await postular({
     usuario: alumno,
     oferta: ofertas.backend,
     estado: 'en_revision',
@@ -812,7 +842,7 @@ async function sembrar(transaction) {
       apellido: c.apellido,
       email: c.email,
       ubicacion: `${c.ciudad}, Buenos Aires`,
-      fotoPerfil: null,
+      fotoPerfil: c.foto,
       ultimoAcceso: daysAgo(c.n, 9 + (c.n % 8)),
       createdAt: daysAgo(60 - c.n),
     }, { transaction });
@@ -827,6 +857,7 @@ async function sembrar(transaction) {
       disponibilidad: 'inmediata',
       habilidades: c.habilidades,
       idiomas: ['Español nativo', 'Inglés técnico'],
+      fotoPerfil: c.foto, // sincronizada con Usuario.fotoPerfil
       // Sin CV ficticio (cvPath/cvArchivoId null): no se crean archivos que no existen.
       visibilidadPerfil: true,
       createdAt: daysAgo(50 - c.n),
@@ -846,8 +877,8 @@ async function sembrar(transaction) {
   // (pendiente de moderación) ni a 'ciber' (rechazada): esas ofertas no son
   // visibles para los alumnos.
   //
-  // QA (Thor): la contratación es de Harley Keener; UX/UI (Steve): de Kamala
-  // Khan. Peter queda contratado solo en Frontend, la historia principal.
+  // QA (Federico): la contratación es de Lautaro Acosta; UX/UI (Santiago): de
+  // Julieta Medina. Tomás queda contratado solo en Frontend, la historia principal.
   const CADENA = {
     en_revision: ['en_revision'],
     preseleccionado: ['en_revision', 'preseleccionado'],
@@ -863,7 +894,7 @@ async function sembrar(transaction) {
     { c: 5,  oferta: 'backend',  estado: 'en_revision',     diasBase: 4 },
     { c: 6,  oferta: 'backend',  estado: 'preseleccionado', diasBase: 10 },
     { c: 7,  oferta: 'qa',       estado: 'rechazado',       diasBase: 15 },
-    // Harley: encaja con su chat con Thor (8d) — entrevista coordinada hace 13
+    // Lautaro: encaja con su chat con Federico (8d) — entrevista coordinada hace 13
     // días, contratado hace 6.
     {
       c: 8, oferta: 'qa', estado: 'contratado',
@@ -900,8 +931,8 @@ async function sembrar(transaction) {
   // 7. SOLICITUDES (reclutador + empresa) ──────────────────────────────────
   say('🚀 Creando solicitudes pendientes...');
 
-  // Historial del equipo: las altas de Tony, Steve y Thor (aprobadas) y una
-  // solicitud PENDIENTE de un cuarto (Sam Wilson), que todavía no tiene cuenta.
+  // Historial del equipo: las altas de Nicolás, Santiago y Federico (aprobadas) y una
+  // solicitud PENDIENTE de un cuarto (Sebastián Torres), que todavía no tiene cuenta.
   await SolicitudReclutador.create({
     empresaId: empresa.id,
     nombre: RECLUTA.nombre,
@@ -987,50 +1018,50 @@ async function sembrar(transaction) {
     }
   }
 
-  // 8a. HISTORIA PRINCIPAL — Tony ↔ Peter (oferta Frontend, de Tony).
-  //     Preseleccionado hace 12 días → Tony propone entrevista (10) → queda
+  // 8a. HISTORIA PRINCIPAL — Nicolás ↔ Tomás (oferta Frontend, de Nicolás).
+  //     Preseleccionado hace 12 días → Nicolás propone entrevista (10) → queda
   //     agendada y pasa a "entrevista" (9) → entrevista el jueves (7) →
-  //     contratado (5) → Tony le avisa y le cuenta los próximos pasos.
+  //     contratado (5) → Nicolás le avisa y le cuenta los próximos pasos.
   await conversacion([
-    { de: reclutador, a: alumno, texto: 'Hola Peter, soy Tony de S.H.I.E.L.D. Revisamos tu postulación al puesto de Frontend y nos gustó tu proyecto. ¿Tenés disponibilidad para una entrevista técnica esta semana?', dias: 10, hora: 10 },
-    { de: alumno, a: reclutador, texto: 'Hola Tony. Sí, tengo disponibilidad. Me vendría bien miércoles o jueves por la tarde.', dias: 10, hora: 12 },
+    { de: reclutador, a: alumno, texto: `Hola ${ALUMNO.nombre}, soy ${RECLUTA.nombre} de ${RAZON_SOCIAL}. Revisamos tu postulación al puesto de Frontend y nos gustó tu proyecto. ¿Tenés disponibilidad para una entrevista técnica esta semana?`, dias: 10, hora: 10 },
+    { de: alumno, a: reclutador, texto: `Hola ${RECLUTA.nombre}. Sí, tengo disponibilidad. Me vendría bien miércoles o jueves por la tarde.`, dias: 10, hora: 12 },
     { de: reclutador, a: alumno, texto: 'Perfecto. Agendemos el jueves a las 16:00 por videollamada; te llega el link por mail. La entrevista dura unos 45 minutos: vamos a repasar tu experiencia y hacer un ejercicio corto de React.', dias: 9, hora: 9 },
     { de: alumno, a: reclutador, texto: 'Perfecto, muchas gracias. ¿Necesito preparar algo en particular?', dias: 9, hora: 13 },
     { de: reclutador, a: alumno, texto: 'Solo tener el entorno de desarrollo listo (Node y un editor). El ejercicio es sobre componentes y estado. Cualquier duda, escribime.', dias: 9, hora: 14 },
-    { de: alumno, a: reclutador, texto: 'Genial, nos vemos el jueves. ¡Gracias, Tony!', dias: 8, hora: 18 },
+    { de: alumno, a: reclutador, texto: `Genial, nos vemos el jueves. ¡Gracias, ${RECLUTA.nombre}!`, dias: 8, hora: 18 },
     // Después de la entrevista (jueves, hace 7 días) y del pase a contratado.
-    { de: reclutador, a: alumno, texto: 'Hola Peter. La entrevista salió muy bien y decidimos avanzar con tu incorporación al programa de pasantías de Frontend. Ya vas a ver la postulación como seleccionada en el sistema. ¡Felicitaciones!', dias: 5, hora: 10 },
-    { de: alumno, a: reclutador, texto: 'Muchas gracias, Tony. Estoy muy contento con la oportunidad.', dias: 5, hora: 12 },
+    { de: reclutador, a: alumno, texto: `Hola ${ALUMNO.nombre}. La entrevista salió muy bien y decidimos avanzar con tu incorporación al programa de pasantías de Frontend. Ya vas a ver la postulación como seleccionada en el sistema. ¡Felicitaciones!`, dias: 5, hora: 10 },
+    { de: alumno, a: reclutador, texto: `Muchas gracias, ${RECLUTA.nombre}. Estoy muy contento con la oportunidad.`, dias: 5, hora: 12 },
     { de: reclutador, a: alumno, texto: 'Nos alegra mucho. Desde la empresa te van a contactar esta semana con los próximos pasos: el convenio de pasantía y la fecha de inicio. Cualquier duda, escribime por acá.', dias: 5, hora: 15 },
     { de: alumno, a: reclutador, texto: 'Perfecto, quedo atento al mail. ¡Gracias de nuevo!', dias: 4, hora: 19, leido: false },
   ]);
 
-  // 8b. Admin empresa ↔ Reclutador — coordinación interna del equipo. Nick
+  // 8b. Admin empresa ↔ Reclutador — coordinación interna del equipo. Marcelo
   //     supervisa; no opera candidatos ni chatea con ellos.
   await conversacion([
-    { de: empAdmin, a: reclutador, texto: 'Tony, cuando puedas revisá las nuevas postulaciones de Frontend. Necesito el resumen para la reunión de mañana.', dias: 6, hora: 10 },
-    { de: reclutador, a: empAdmin, texto: 'Perfecto. Hoy termino la primera revisión. Ayer entrevisté a Peter Parker y fue muy bien: mi idea es avanzar con su incorporación. Además hay una preseleccionada, una en revisión y una que descartamos por perfil.', dias: 6, hora: 11 },
+    { de: empAdmin, a: reclutador, texto: `${RECLUTA.nombre}, cuando puedas revisá las nuevas postulaciones de Frontend. Necesito el resumen para la reunión de mañana.`, dias: 6, hora: 10 },
+    { de: reclutador, a: empAdmin, texto: `Perfecto. Hoy termino la primera revisión. Ayer entrevisté a ${nombreCompleto(ALUMNO)} y fue muy bien: mi idea es avanzar con su incorporación. Además hay una preseleccionada, una en revisión y una que descartamos por perfil.`, dias: 6, hora: 11 },
     { de: empAdmin, a: reclutador, texto: 'Buenísimo. Acordate de cargar las notas de cada candidato en el sistema así queda el historial. ¿Y la oferta de Datos?', dias: 6, hora: 12 },
     { de: reclutador, a: empAdmin, texto: 'La termino de redactar esta semana. Como somos empresa estándar, pasa por la moderación del instituto antes de publicarse.', dias: 6, hora: 13 },
-    { de: empAdmin, a: reclutador, texto: 'Perfecto. Pedí además el alta de Sam Wilson como reclutador; está pendiente de aprobación del instituto. Y quedó una oferta vieja de Ciberseguridad sin responsable: si la retomamos te la asigno.', dias: 3, hora: 18 },
+    { de: empAdmin, a: reclutador, texto: `Perfecto. Pedí además el alta de ${nombreCompleto(SOLICITUD_RECLUTADOR_PENDIENTE)} como reclutador; está pendiente de aprobación del instituto. Y quedó una oferta vieja de Ciberseguridad sin responsable: si la retomamos te la asigno.`, dias: 3, hora: 18 },
     { de: reclutador, a: empAdmin, texto: 'Dale. Ya cargué la oferta de Datos: figura pendiente de moderación. En cuanto la aprueben empieza a recibir postulaciones.', dias: 2, hora: 17, leido: false },
   ]);
 
-  // 8c. Reclutador (Tony) ↔ candidata preseleccionada en Frontend (su oferta):
+  // 8c. Reclutador (Nicolás) ↔ candidata preseleccionada en Frontend (su oferta):
   //     el chat no es exclusivo de la historia principal.
-  const candFrontend = poolAlumnos[0]; // Kate Bishop
+  const candFrontend = poolAlumnos[0]; // Sofía Ramírez
   await conversacion([
     { de: reclutador, a: candFrontend, texto: `Hola ${candFrontend.nombre}, gracias por postularte a Frontend. Quedaste preseleccionada; en los próximos días te contactamos para coordinar una entrevista.`, dias: 11, hora: 11 },
     { de: candFrontend, a: reclutador, texto: '¡Hola! Muchas gracias por el aviso. Quedo atenta.', dias: 11, hora: 14, leido: false },
   ]);
 
-  // 8d. Reclutador (Thor) ↔ Harley Keener — su contratación en QA (su oferta).
-  const candQa = poolAlumnos[7]; // Harley Keener
+  // 8d. Reclutador (Federico) ↔ Lautaro Acosta — su contratación en QA (su oferta).
+  const candQa = poolAlumnos[7]; // Lautaro Acosta
   await conversacion([
-    { de: thor, a: candQa, texto: `Hola ${candQa.nombre}, soy Thor de S.H.I.E.L.D. Avanzaste a la etapa de entrevista para QA. ¿Podés el martes a las 11:00 por videollamada?`, dias: 13, hora: 10 },
-    { de: candQa, a: thor, texto: 'Hola Thor, sí, el martes 11:00 me queda perfecto. ¡Gracias!', dias: 13, hora: 13 },
-    { de: thor, a: candQa, texto: '¡Felicitaciones, Harley! Quedaste seleccionado para la posición de QA. El lunes a las 10:00 te esperamos en la oficina para la inducción; te enviamos el convenio por mail para revisar.', dias: 6, hora: 11 },
-    { de: candQa, a: thor, texto: '¡Muchas gracias, Thor! El lunes 10:00 estoy ahí. Ya recibí el convenio, lo reviso y consulto si tengo dudas.', dias: 6, hora: 16, leido: false },
+    { de: federico, a: candQa, texto: `Hola ${candQa.nombre}, soy ${RECLUTA_2.nombre} de ${RAZON_SOCIAL}. Avanzaste a la etapa de entrevista para QA. ¿Podés el martes a las 11:00 por videollamada?`, dias: 13, hora: 10 },
+    { de: candQa, a: federico, texto: `Hola ${RECLUTA_2.nombre}, sí, el martes 11:00 me queda perfecto. ¡Gracias!`, dias: 13, hora: 13 },
+    { de: federico, a: candQa, texto: `¡Felicitaciones, ${candQa.nombre}! Quedaste seleccionado para la posición de QA. El lunes a las 10:00 te esperamos en la oficina para la inducción; te enviamos el convenio por mail para revisar.`, dias: 6, hora: 11 },
+    { de: candQa, a: federico, texto: `¡Muchas gracias, ${RECLUTA_2.nombre}! El lunes 10:00 estoy ahí. Ya recibí el convenio, lo reviso y consulto si tengo dudas.`, dias: 6, hora: 16, leido: false },
   ]);
 
   // 9. NOTIFICACIONES ──────────────────────────────────────────────────────
@@ -1058,7 +1089,7 @@ async function sembrar(transaction) {
     accionURL: '/mis-postulaciones', ...extra,
   });
 
-  const deTony = `Nuevo mensaje de ${nombreCompleto(RECLUTA)}`;
+  const deNicolas = `Nuevo mensaje de ${nombreCompleto(RECLUTA)}`;
   const pool = (n) => nombreCompleto(poolAlumnos[n - 1]);
 
   // 9a. Alumno demo — su lado de la historia principal (Frontend), de la más
@@ -1069,12 +1100,12 @@ async function sembrar(transaction) {
   await notif({ usuarioId: alumno.id, tipo: 'oferta', titulo: 'Nueva oferta compatible con tu perfil', mensaje: `Se publicó "${FRONTEND}", compatible con tu área de interés (Desarrollo Web).`, accionURL: '/ofertas', leida: true, createdAt: daysAgo(24, 14) });
   await notif({ usuarioId: alumno.id, tipo: 'oferta', titulo: 'Nueva oferta compatible con tu perfil', mensaje: `Se publicó "${ofertas.backend.titulo}", compatible con tu área de interés (Desarrollo Web).`, accionURL: '/ofertas', leida: true, createdAt: daysAgo(17, 14) });
   await estadoNotif(alumno.id, 'Fuiste preseleccionado/a', ofertas.frontend, 'preseleccionado', { tipoVisual: 'success', leida: true, createdAt: daysAgo(12, 10) });
-  await notif({ usuarioId: alumno.id, tipo: 'chat', titulo: deTony, mensaje: 'Te escribió para coordinar una entrevista técnica.', accionURL: '/chat', leida: true, createdAt: daysAgo(10, 10) });
+  await notif({ usuarioId: alumno.id, tipo: 'chat', titulo: deNicolas, mensaje: 'Te escribió para coordinar una entrevista técnica.', accionURL: '/chat', leida: true, createdAt: daysAgo(10, 10) });
   await estadoNotif(alumno.id, 'Tu entrevista fue programada', ofertas.frontend, 'entrevista', { tipoVisual: 'success', prioridad: 'alta', leida: true, createdAt: daysAgo(9, 10) });
   await estadoNotif(alumno.id, '¡Felicitaciones! Fuiste seleccionado/a', ofertas.frontend, 'contratado', { tipoVisual: 'success', prioridad: 'urgente', createdAt: daysAgo(5, 9) });
-  await notif({ usuarioId: alumno.id, tipo: 'chat', titulo: deTony, mensaje: 'Te escribió sobre tu incorporación y los próximos pasos.', accionURL: '/chat', createdAt: daysAgo(5, 15) });
+  await notif({ usuarioId: alumno.id, tipo: 'chat', titulo: deNicolas, mensaje: 'Te escribió sobre tu incorporación y los próximos pasos.', accionURL: '/chat', createdAt: daysAgo(5, 15) });
 
-  // 9b. Administrador de empresa (Nick) — GOBIERNO, no operación: moderación de
+  // 9b. Administrador de empresa (Marcelo) — GOBIERNO, no operación: moderación de
   //     ofertas (producción la avisa al admin_empresa Y al responsable), altas
   //     del equipo y mensajes internos. Nunca "Nueva postulación recibida" ni
   //     cambios de estado de candidatos: eso es del reclutador responsable.
@@ -1085,9 +1116,9 @@ async function sembrar(transaction) {
   await notif({ usuarioId: empAdmin.id, tipo: 'oferta', titulo: '✅ Tu oferta fue aprobada', mensaje: `La oferta "${FRONTEND}" fue aprobada y está publicada.`, tipoVisual: 'success', accionURL: '/empresa/ofertas', leida: true, createdAt: daysAgo(24, 13) });
   await notif({ usuarioId: empAdmin.id, tipo: 'oferta', titulo: '✅ Tu oferta fue aprobada', mensaje: `La oferta "${ofertas.backend.titulo}" fue aprobada y está publicada.`, tipoVisual: 'success', accionURL: '/empresa/ofertas', leida: true, createdAt: daysAgo(17, 13) });
   await notif({ usuarioId: empAdmin.id, tipo: 'sistema', titulo: 'Solicitud de reclutador enviada', mensaje: `Tu solicitud de alta para ${nombreCompleto(SOLICITUD_RECLUTADOR_PENDIENTE)} está pendiente de aprobación del instituto. Podés seguirla en la sección Equipo.`, tipoVisual: 'warning', accionURL: '/empresa/equipo', createdAt: daysAgo(3, 15) });
-  await notif({ usuarioId: empAdmin.id, tipo: 'chat', titulo: deTony, mensaje: 'Te respondió sobre la oferta de Datos.', accionURL: '/chat', createdAt: daysAgo(2, 17) });
+  await notif({ usuarioId: empAdmin.id, tipo: 'chat', titulo: deNicolas, mensaje: 'Te respondió sobre la oferta de Datos.', accionURL: '/chat', createdAt: daysAgo(2, 17) });
 
-  // 9c. Reclutador (Tony) — operación de SUS ofertas: la historia principal
+  // 9c. Reclutador (Nicolás) — operación de SUS ofertas: la historia principal
   //     (Frontend) y el resto de su trabajo.
   await notif({ usuarioId: reclutador.id, tipo: 'sistema', titulo: 'Te sumaron al equipo', mensaje: `Ahora sos parte del equipo de ${RAZON_SOCIAL} como reclutador. Ya podés crear ofertas y gestionar candidatos.`, tipoVisual: 'success', accionURL: '/empresa', leida: true, createdAt: daysAgo(50, 10) });
   await notif({ usuarioId: reclutador.id, tipo: 'oferta', titulo: '✅ Tu oferta fue aprobada', mensaje: `La oferta "${FRONTEND}" fue aprobada y está publicada.`, tipoVisual: 'success', accionURL: '/empresa', leida: true, createdAt: daysAgo(24, 13) });
@@ -1100,20 +1131,20 @@ async function sembrar(transaction) {
   await notif({ usuarioId: reclutador.id, tipo: 'postulacion', titulo: 'Nueva postulación recibida', mensaje: `${pool(5)} se postuló a "${ofertas.backend.titulo}".`, tipoVisual: 'success', accionURL: `/empresa/postulantes/${ofertas.backend.id}`, createdAt: daysAgo(4, 11) });
   await notif({ usuarioId: reclutador.id, tipo: 'chat', titulo: `Nuevo mensaje de ${nombreCompleto(ALUMNO)}`, mensaje: 'Respondió sobre su incorporación a Frontend.', accionURL: '/chat', createdAt: daysAgo(4, 19) });
 
-  // 9d. Reclutador (Thor) — operación de SUS ofertas
-  await notif({ usuarioId: thor.id, tipo: 'sistema', titulo: 'Te sumaron al equipo', mensaje: `Ahora sos parte del equipo de ${RAZON_SOCIAL} como reclutador. Ya podés crear ofertas y gestionar candidatos.`, tipoVisual: 'success', accionURL: '/empresa', leida: true, createdAt: daysAgo(38, 10) });
-  await notif({ usuarioId: thor.id, tipo: 'oferta', titulo: 'Se te asignó una oferta', mensaje: `Ahora sos responsable de "${ofertas.qa.titulo}".`, accionURL: `/empresa/postulantes/${ofertas.qa.id}`, leida: true, createdAt: daysAgo(21, 15) });
-  await notif({ usuarioId: thor.id, tipo: 'postulacion', titulo: 'Nueva postulación recibida', mensaje: `${pool(8)} se postuló a "${ofertas.qa.titulo}".`, tipoVisual: 'success', accionURL: `/empresa/postulantes/${ofertas.qa.id}`, leida: true, createdAt: daysAgo(19, 11) });
-  await notif({ usuarioId: thor.id, tipo: 'chat', titulo: `Nuevo mensaje de ${pool(8)}`, mensaje: 'Confirmó la entrevista del martes para QA.', accionURL: '/chat', leida: true, createdAt: daysAgo(13, 13) });
-  await notif({ usuarioId: thor.id, tipo: 'postulacion', titulo: 'Nueva postulación recibida', mensaje: `${pool(2)} se postuló a "${ofertas.qa.titulo}".`, tipoVisual: 'success', accionURL: `/empresa/postulantes/${ofertas.qa.id}`, createdAt: daysAgo(9, 11) });
-  await notif({ usuarioId: thor.id, tipo: 'chat', titulo: `Nuevo mensaje de ${pool(8)}`, mensaje: 'Respondió sobre el inicio de la pasantía de QA.', accionURL: '/chat', createdAt: daysAgo(6, 16) });
-  await notif({ usuarioId: thor.id, tipo: 'oferta', titulo: 'Oferta próxima a vencer', mensaje: `"${ofertas.qa.titulo}" cierra en 5 días. Revisá las postulaciones pendientes.`, tipoVisual: 'warning', prioridad: 'alta', accionURL: '/empresa', createdAt: daysAgo(1, 9) });
+  // 9d. Reclutador (Federico) — operación de SUS ofertas
+  await notif({ usuarioId: federico.id, tipo: 'sistema', titulo: 'Te sumaron al equipo', mensaje: `Ahora sos parte del equipo de ${RAZON_SOCIAL} como reclutador. Ya podés crear ofertas y gestionar candidatos.`, tipoVisual: 'success', accionURL: '/empresa', leida: true, createdAt: daysAgo(38, 10) });
+  await notif({ usuarioId: federico.id, tipo: 'oferta', titulo: 'Se te asignó una oferta', mensaje: `Ahora sos responsable de "${ofertas.qa.titulo}".`, accionURL: `/empresa/postulantes/${ofertas.qa.id}`, leida: true, createdAt: daysAgo(21, 15) });
+  await notif({ usuarioId: federico.id, tipo: 'postulacion', titulo: 'Nueva postulación recibida', mensaje: `${pool(8)} se postuló a "${ofertas.qa.titulo}".`, tipoVisual: 'success', accionURL: `/empresa/postulantes/${ofertas.qa.id}`, leida: true, createdAt: daysAgo(19, 11) });
+  await notif({ usuarioId: federico.id, tipo: 'chat', titulo: `Nuevo mensaje de ${pool(8)}`, mensaje: 'Confirmó la entrevista del martes para QA.', accionURL: '/chat', leida: true, createdAt: daysAgo(13, 13) });
+  await notif({ usuarioId: federico.id, tipo: 'postulacion', titulo: 'Nueva postulación recibida', mensaje: `${pool(2)} se postuló a "${ofertas.qa.titulo}".`, tipoVisual: 'success', accionURL: `/empresa/postulantes/${ofertas.qa.id}`, createdAt: daysAgo(9, 11) });
+  await notif({ usuarioId: federico.id, tipo: 'chat', titulo: `Nuevo mensaje de ${pool(8)}`, mensaje: 'Respondió sobre el inicio de la pasantía de QA.', accionURL: '/chat', createdAt: daysAgo(6, 16) });
+  await notif({ usuarioId: federico.id, tipo: 'oferta', titulo: 'Oferta próxima a vencer', mensaje: `"${ofertas.qa.titulo}" cierra en 5 días. Revisá las postulaciones pendientes.`, tipoVisual: 'warning', prioridad: 'alta', accionURL: '/empresa', createdAt: daysAgo(1, 9) });
 
-  // 9e. Reclutador (Steve) — su oferta de UX/UI (cerrada, vacante cubierta).
-  await notif({ usuarioId: steve.id, tipo: 'sistema', titulo: 'Te sumaron al equipo', mensaje: `Ahora sos parte del equipo de ${RAZON_SOCIAL} como reclutador. Ya podés crear ofertas y gestionar candidatos.`, tipoVisual: 'success', accionURL: '/empresa', leida: true, createdAt: daysAgo(45, 10) });
-  await notif({ usuarioId: steve.id, tipo: 'oferta', titulo: '✅ Tu oferta fue aprobada', mensaje: `La oferta "${ofertas.ux.titulo}" fue aprobada y está publicada.`, tipoVisual: 'success', accionURL: '/empresa', leida: true, createdAt: daysAgo(42, 13) });
-  await notif({ usuarioId: steve.id, tipo: 'postulacion', titulo: 'Nueva postulación recibida', mensaje: `${nombreCompleto(ALUMNO)} se postuló a "${ofertas.ux.titulo}".`, tipoVisual: 'success', accionURL: `/empresa/postulantes/${ofertas.ux.id}`, leida: true, createdAt: daysAgo(40, 11) });
-  await notif({ usuarioId: steve.id, tipo: 'postulacion', titulo: 'Nueva postulación recibida', mensaje: `${pool(10)} se postuló a "${ofertas.ux.titulo}".`, tipoVisual: 'success', accionURL: `/empresa/postulantes/${ofertas.ux.id}`, leida: true, createdAt: daysAgo(36, 11) });
+  // 9e. Reclutador (Santiago) — su oferta de UX/UI (cerrada, vacante cubierta).
+  await notif({ usuarioId: santiago.id, tipo: 'sistema', titulo: 'Te sumaron al equipo', mensaje: `Ahora sos parte del equipo de ${RAZON_SOCIAL} como reclutador. Ya podés crear ofertas y gestionar candidatos.`, tipoVisual: 'success', accionURL: '/empresa', leida: true, createdAt: daysAgo(45, 10) });
+  await notif({ usuarioId: santiago.id, tipo: 'oferta', titulo: '✅ Tu oferta fue aprobada', mensaje: `La oferta "${ofertas.ux.titulo}" fue aprobada y está publicada.`, tipoVisual: 'success', accionURL: '/empresa', leida: true, createdAt: daysAgo(42, 13) });
+  await notif({ usuarioId: santiago.id, tipo: 'postulacion', titulo: 'Nueva postulación recibida', mensaje: `${nombreCompleto(ALUMNO)} se postuló a "${ofertas.ux.titulo}".`, tipoVisual: 'success', accionURL: `/empresa/postulantes/${ofertas.ux.id}`, leida: true, createdAt: daysAgo(40, 11) });
+  await notif({ usuarioId: santiago.id, tipo: 'postulacion', titulo: 'Nueva postulación recibida', mensaje: `${pool(10)} se postuló a "${ofertas.ux.titulo}".`, tipoVisual: 'success', accionURL: `/empresa/postulantes/${ofertas.ux.id}`, leida: true, createdAt: daysAgo(36, 11) });
 
   // 10. ACTIVITY LOGS (auditoría) ──────────────────────────────────────────
   say('🚀 Creando registros de auditoría...');
@@ -1128,15 +1159,15 @@ async function sembrar(transaction) {
   }
 
   await log({ usuarioId: reclutador.id, accion: 'login', entidad: 'usuario', entidadId: reclutador.id, createdAt: daysAgo(50, 10) });
-  await log({ usuarioId: steve.id, accion: 'login', entidad: 'usuario', entidadId: steve.id, createdAt: daysAgo(45, 11) });
-  await log({ usuarioId: steve.id, accion: 'crear_oferta', entidad: 'oferta', entidadId: ofertas.ux.id, detalle: { titulo: ofertas.ux.titulo }, createdAt: daysAgo(43, 9) });
-  await log({ usuarioId: thor.id, accion: 'login', entidad: 'usuario', entidadId: thor.id, createdAt: daysAgo(38, 11) });
-  await log({ usuarioId: thor.id, accion: 'crear_oferta', entidad: 'oferta', entidadId: ofertas.soporte.id, detalle: { titulo: ofertas.soporte.titulo }, createdAt: daysAgo(35, 9) });
+  await log({ usuarioId: santiago.id, accion: 'login', entidad: 'usuario', entidadId: santiago.id, createdAt: daysAgo(45, 11) });
+  await log({ usuarioId: santiago.id, accion: 'crear_oferta', entidad: 'oferta', entidadId: ofertas.ux.id, detalle: { titulo: ofertas.ux.titulo }, createdAt: daysAgo(43, 9) });
+  await log({ usuarioId: federico.id, accion: 'login', entidad: 'usuario', entidadId: federico.id, createdAt: daysAgo(38, 11) });
+  await log({ usuarioId: federico.id, accion: 'crear_oferta', entidad: 'oferta', entidadId: ofertas.soporte.id, detalle: { titulo: ofertas.soporte.titulo }, createdAt: daysAgo(35, 9) });
   await log({ usuarioId: reclutador.id, accion: 'crear_oferta', entidad: 'oferta', entidadId: ofertas.frontend.id, detalle: { titulo: FRONTEND }, createdAt: daysAgo(25, 9) });
-  // QA la publicó Tony y al día siguiente Nick se la reasignó a Thor
+  // QA la publicó Nicolás y al día siguiente Marcelo se la reasignó a Federico
   // (acción de gobierno del admin_empresa — queda auditada).
   await log({ usuarioId: reclutador.id, accion: 'crear_oferta', entidad: 'oferta', entidadId: ofertas.qa.id, detalle: { titulo: ofertas.qa.titulo }, createdAt: daysAgo(22, 9) });
-  await log({ usuarioId: empAdmin.id, accion: 'reasignar_responsable_oferta', entidad: 'oferta', entidadId: ofertas.qa.id, detalle: { empresaId: empresa.id, responsableAnteriorId: reclutador.id, responsableNuevoId: thor.id }, createdAt: daysAgo(21, 15) });
+  await log({ usuarioId: empAdmin.id, accion: 'reasignar_responsable_oferta', entidad: 'oferta', entidadId: ofertas.qa.id, detalle: { empresaId: empresa.id, responsableAnteriorId: reclutador.id, responsableNuevoId: federico.id }, createdAt: daysAgo(21, 15) });
   await log({ usuarioId: reclutador.id, accion: 'crear_oferta', entidad: 'oferta', entidadId: ofertas.backend.id, detalle: { titulo: ofertas.backend.titulo }, createdAt: daysAgo(18, 9) });
   await log({ usuarioId: reclutador.id, accion: 'crear_oferta', entidad: 'oferta', entidadId: ofertas.datos.id, detalle: { titulo: ofertas.datos.titulo }, createdAt: daysAgo(2, 10) });
   // Postulaciones y cambios de estado: mismo formato que postulacion.controller.js.
@@ -1148,24 +1179,24 @@ async function sembrar(transaction) {
     usuarioId: usuario.id, accion: 'cambiar_estado_postulacion', entidad: 'postulacion', entidadId: post.id,
     detalle: { nuevoEstado, oferta: oferta.titulo }, createdAt,
   });
-  const harley = poolAlumnos[7];
-  const postHarleyQa = postPool['8-qa'];
+  const lautaro = poolAlumnos[7];
+  const postLautaroQa = postPool['8-qa'];
 
   await log({ usuarioId: alumno.id, accion: 'login', entidad: 'usuario', entidadId: alumno.id, detalle: { rol: 'alumno' }, createdAt: daysAgo(14, 10) });
-  await postularLog(alumno, postPeterBackend, ofertas.backend, daysAgo(16, 11));
-  // Historia principal: Peter → Frontend, gestionado por Tony hasta contratado.
-  await postularLog(alumno, postPeterFrontend, ofertas.frontend, daysAgo(14, 11));
-  await cambioLog(reclutador, postPeterFrontend, ofertas.frontend, 'preseleccionado', daysAgo(12, 10));
-  await cambioLog(reclutador, postPeterFrontend, ofertas.frontend, 'entrevista', daysAgo(9, 10));
-  await cambioLog(reclutador, postPeterFrontend, ofertas.frontend, 'contratado', daysAgo(5, 9));
-  // Contratación de QA: Harley, gestionado por Thor.
-  await postularLog(harley, postHarleyQa, ofertas.qa, daysAgo(19, 11));
-  await cambioLog(thor, postHarleyQa, ofertas.qa, 'contratado', daysAgo(6, 9));
+  await postularLog(alumno, postTomasBackend, ofertas.backend, daysAgo(16, 11));
+  // Historia principal: Tomás → Frontend, gestionado por Nicolás hasta contratado.
+  await postularLog(alumno, postTomasFrontend, ofertas.frontend, daysAgo(14, 11));
+  await cambioLog(reclutador, postTomasFrontend, ofertas.frontend, 'preseleccionado', daysAgo(12, 10));
+  await cambioLog(reclutador, postTomasFrontend, ofertas.frontend, 'entrevista', daysAgo(9, 10));
+  await cambioLog(reclutador, postTomasFrontend, ofertas.frontend, 'contratado', daysAgo(5, 9));
+  // Contratación de QA: Lautaro, gestionado por Federico.
+  await postularLog(lautaro, postLautaroQa, ofertas.qa, daysAgo(19, 11));
+  await cambioLog(federico, postLautaroQa, ofertas.qa, 'contratado', daysAgo(6, 9));
   await log({ usuarioId: empAdmin.id, accion: 'login', entidad: 'usuario', entidadId: empAdmin.id, detalle: { rol: 'empresa' }, createdAt: daysAgo(1, 17) });
   await log({ usuarioId: empAdmin.id, accion: 'cerrar_oferta', entidad: 'oferta', entidadId: ofertas.ux.id, detalle: { titulo: ofertas.ux.titulo, motivo: 'Vacante cubierta' }, createdAt: daysAgo(20, 15) });
 
   return {
-    empAdmin, reclutador, thor, steve, alumno, empresa, ofertas,
+    empAdmin, reclutador, federico, santiago, alumno, empresa, ofertas,
     candidatos: poolAlumnos.length,
     conversaciones: totalConversaciones,
     mensajes: totalMensajes,
@@ -1268,6 +1299,18 @@ async function seedPresentacionSiFalta(logger = console) {
       logger.info?.('Escenario de presentación ya cargado — se omite el seed');
       return;
     }
+    // Base con el escenario anterior (misma empresa demo, nombre viejo): nunca
+    // se borra y resiembra solo por el cambio de nombre — se actualiza en el
+    // lugar con migrarIdentidadDemo.js (conserva ids y relaciones).
+    const anterior = await Empresa.findOne({
+      where: { razonSocial: { [Op.in]: LEGACY_PRESENTACION.razonesSociales }, cuit: { [Op.in]: [EMPRESA_CUIT, ...LEGACY_PRESENTACION.cuits] } },
+      attributes: ['id'],
+      paranoid: false,
+    });
+    if (anterior) {
+      logger.warn?.('Escenario de presentación con identidades anteriores — no se resiembra; correr `node src/utils/migrarIdentidadDemo.js --aplicar`');
+      return;
+    }
     logger.info?.('Escenario de presentación ausente — sembrando...');
     const resumen = await ejecutarSeedPresentacion({ verbose: false });
     // No loguear la contraseña demo en producción.
@@ -1302,6 +1345,9 @@ module.exports = {
   HISTORIA_PRINCIPAL,
   LOGIN_EMAILS,
   CANDIDATO_EMAILS,
+  CANDIDATOS_SINTETICOS,
+  RETRATOS_ELENCO,
+  LOGO_EMPRESA_URL,
   OUR_EMAILS,
   SOLICITUD_EMPRESA_EMAIL,
 };
@@ -1331,13 +1377,13 @@ if (require.main === module) {
       console.log('  (El administrador real del sistema NO forma parte de este escenario —');
       console.log('   se crea únicamente con `npm run db:seed:admin`, ver docs/DEPLOYMENT.md.)');
       console.log(`  Empresa:        ${r.empresa} (aprobada, nivel de confianza estándar) — CUIT ${EMPRESA_CUIT}`);
-      console.log(`  Equipo:         1 cuenta administradora + ${r.reclutadores} reclutadores activos (Tony Stark, Thor Odinson y Steve Rogers)`);
+      console.log(`  Equipo:         1 cuenta administradora + ${r.reclutadores} reclutadores activos (${nombreCompleto(RECLUTA)}, ${nombreCompleto(RECLUTA_2)} y ${nombreCompleto(RECLUTA_3)})`);
       console.log(`  Ofertas:        ${r.ofertas} (6 con reclutador responsable + 1 histórica sin responsable, a propósito)`);
       console.log(`  Postulaciones:  ${r.postulaciones} (3 del alumno demo + 13 de candidatos sintéticos, en todo el embudo)`);
-      console.log(`  Candidatos:     ${r.candidatos} usuarios sintéticos candidatoNN@demo.invalid (sin login en LoginPage)`);
+      console.log(`  Candidatos:     ${r.candidatos} usuarios sintéticos @demo.invalid, con foto y Perfil (sin login en LoginPage)`);
       console.log(`  Chats:          ${r.conversaciones} conversaciones (${r.mensajes} mensajes) — equipo y reclutador ↔ candidato`);
       console.log(`  Notificaciones: ${r.notificaciones}`);
-      console.log('  Solicitudes:    1 de reclutador pendiente (Sam Wilson) + 1 de empresa pendiente');
+      console.log(`  Solicitudes:    1 de reclutador pendiente (${nombreCompleto(SOLICITUD_RECLUTADOR_PENDIENTE)}) + 1 de empresa pendiente`);
       console.log(`  Auditoría:      ${r.logs} registros en activity_logs`);
       console.log('  Verificar:      npm run db:seed:showcase:status\n');
       process.exit(0);

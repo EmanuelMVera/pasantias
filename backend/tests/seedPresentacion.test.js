@@ -1,16 +1,21 @@
 'use strict';
 
 /**
- * seedPresentacion.test.js — escenario dirigido de S.H.I.E.L.D.
+ * seedPresentacion.test.js — escenario dirigido de NovaBridge Soluciones IT.
  *
  * Cubre: exactamente 3 cuentas públicas (ninguna admin), equipo (1 cuenta
  * administradora + 3 reclutadores activos + 1 solicitud pendiente), ofertas
  * con un reclutador como responsable (nunca el admin_empresa) y una sola
  * histórica sin responsable, chats y notificaciones coherentes con las reglas
  * reales, independencia del admin real, sin archivos ficticios, idempotencia,
- * y limpieza segura de la cuenta legacy "sistema@demo.com".
+ * limpieza segura de la cuenta legacy "sistema@demo.com" y del elenco
+ * anterior (S.H.I.E.L.D.), e identidad visual: toda persona con una foto
+ * coherente con su nombre (sincronizada Usuario/Perfil) y la empresa con su
+ * logo SVG original.
  */
 
+const fs = require('fs');
+const path = require('path');
 const bcrypt = require('bcryptjs');
 const { Op } = require('sequelize');
 const {
@@ -32,7 +37,11 @@ const {
   OUR_EMAILS,
   SOLICITUD_RECLUTADOR_PENDIENTE,
   HISTORIA_PRINCIPAL,
+  CANDIDATOS_SINTETICOS,
+  RETRATOS_ELENCO,
+  LOGO_EMPRESA_URL,
 } = require('../src/utils/seedPresentacion');
+const { parsearRetrato, generoDeNombre, LOGOS_DIR } = require('../src/utils/demoIdentidad');
 const { puedeEnviarMensaje, puedeVerConversacion } = require('../src/services/chatPermission.service');
 const { crearAdmin, loginYObtenerToken } = require('./helpers/factories');
 const { esCuitValido } = require('../src/validators/common.validator');
@@ -75,7 +84,10 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     await ejecutarSeedPresentacion({ verbose: false });
     const empresa = await Empresa.findOne({ where: { razonSocial: RAZON_SOCIAL } });
     expect(empresa.aprobadaPorUsuarioId).toBeNull();
-    expect(empresa.logo).toMatch(/^https:\/\//); // URL externa, no un path local
+    // Logo SVG original servido por el frontend — nunca un objeto R2/Archivo.
+    expect(empresa.logo).toBe(LOGO_EMPRESA_URL);
+    expect(empresa.logo).toMatch(/^\/demo\/logos\/[a-z0-9-]+\.svg$/);
+    expect(fs.existsSync(path.join(LOGOS_DIR, path.basename(empresa.logo)))).toBe(true);
   });
 
   test('sin archivos ficticios: Perfil del alumno sin CV, ninguna fila Archivo de tipo cv/logo_empresa', async () => {
@@ -138,12 +150,12 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     expect(perfil.cartaArchivoId).toBeNull();
   });
 
-  test('ofertas: el responsable es siempre un reclutador (Tony, Thor o Steve), nunca el admin_empresa; una sola histórica sin responsable', async () => {
+  test('ofertas: el responsable es siempre un reclutador (Nicolás, Federico o Santiago), nunca el admin_empresa; una sola histórica sin responsable', async () => {
     await ejecutarSeedPresentacion({ verbose: false });
     const empAdmin = await Usuario.findOne({ where: { email: EMP_ADMIN.email } });
-    const tony = await Usuario.findOne({ where: { email: RECLUTA.email } });
-    const thor = await Usuario.findOne({ where: { email: RECLUTA_2.email } });
-    const steve = await Usuario.findOne({ where: { email: RECLUTA_3.email } });
+    const nicolas = await Usuario.findOne({ where: { email: RECLUTA.email } });
+    const federico = await Usuario.findOne({ where: { email: RECLUTA_2.email } });
+    const santiago = await Usuario.findOne({ where: { email: RECLUTA_3.email } });
     const empresa = await Empresa.findOne({ where: { razonSocial: RAZON_SOCIAL } });
     const ofertas = await Oferta.findAll({
       where: { empresaId: empresa.id },
@@ -155,7 +167,7 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     expect(sinResponsable).toHaveLength(1); // el caso histórico intencional
     expect(sinResponsable[0].estadoModeracion).toBe('rechazada');
 
-    const porId = new Map([tony, thor, steve].map((u) => [u.id, u]));
+    const porId = new Map([nicolas, federico, santiago].map((u) => [u.id, u]));
     const conResponsable = ofertas.filter((o) => o.creadaPorUsuarioId !== null);
     for (const o of conResponsable) {
       expect(o.creadaPorUsuarioId).not.toBe(empAdmin.id);
@@ -164,18 +176,18 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
       // El responsable ya era parte del equipo cuando se publicó la oferta.
       expect(new Date(responsable.createdAt).getTime()).toBeLessThanOrEqual(new Date(o.createdAt).getTime());
     }
-    // Los tres reclutadores tienen ofertas a cargo; Tony, la mayoría (es el de la demo).
-    for (const r of [tony, thor, steve]) {
+    // Los tres reclutadores tienen ofertas a cargo; Nicolás, la mayoría (es el de la demo).
+    for (const r of [nicolas, federico, santiago]) {
       expect(conResponsable.some((o) => o.creadaPorUsuarioId === r.id)).toBe(true);
     }
-    expect(conResponsable.filter((o) => o.creadaPorUsuarioId === tony.id)).toHaveLength(3);
+    expect(conResponsable.filter((o) => o.creadaPorUsuarioId === nicolas.id)).toHaveLength(3);
 
     // Cubre todo el ciclo de vida y toda la moderación.
     expect(new Set(ofertas.map((o) => o.estado))).toEqual(new Set(['activa', 'pausada', 'cerrada']));
     expect(new Set(ofertas.map((o) => o.estadoModeracion))).toEqual(new Set(['aprobada', 'pendiente', 'rechazada']));
   });
 
-  test('equipo de S.H.I.E.L.D.: Nick Fury administra, Tony/Thor/Steve reclutan y Sam Wilson está pendiente', async () => {
+  test('equipo de NovaBridge: Marcelo Fernández administra, Nicolás/Federico/Santiago reclutan y Sebastián Torres está pendiente', async () => {
     await ejecutarSeedPresentacion({ verbose: false });
     const empresa = await Empresa.findOne({ where: { razonSocial: RAZON_SOCIAL } });
     expect(empresa.nivelConfianza).toBe('estandar'); // explícito
@@ -188,21 +200,21 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     const reclutadores = membresias.filter((m) => m.rolInterno === 'reclutador' && m.activo);
     expect(admins).toHaveLength(1);
     expect(admins[0].usuario.email).toBe(EMP_ADMIN.email);
-    expect(`${admins[0].usuario.nombre} ${admins[0].usuario.apellido}`).toBe('Nick Fury');
+    expect(`${admins[0].usuario.nombre} ${admins[0].usuario.apellido}`).toBe('Marcelo Fernández');
     expect(reclutadores.map((m) => `${m.usuario.nombre} ${m.usuario.apellido}`).sort())
-      .toEqual(['Steve Rogers', 'Thor Odinson', 'Tony Stark']);
+      .toEqual(['Federico Romero', 'Nicolás Martínez', 'Santiago Herrera']);
     expect(reclutadores.map((m) => m.usuario.email).sort()).toEqual([RECLUTA.email, RECLUTA_2.email, RECLUTA_3.email].sort());
     expect(membresias.every((m) => m.usuario.rol === 'empresa')).toBe(true);
 
     const pendientes = await SolicitudReclutador.findAll({ where: { empresaId: empresa.id, estado: 'pendiente' } });
     expect(pendientes).toHaveLength(1);
     expect(pendientes[0].email).toBe(SOLICITUD_RECLUTADOR_PENDIENTE.email);
-    expect(`${pendientes[0].nombre} ${pendientes[0].apellido}`).toBe('Sam Wilson');
+    expect(`${pendientes[0].nombre} ${pendientes[0].apellido}`).toBe('Sebastián Torres');
     // Quien está pendiente todavía no tiene cuenta.
     expect(await Usuario.count({ where: { email: SOLICITUD_RECLUTADOR_PENDIENTE.email } })).toBe(0);
   });
 
-  test('ningún usuario del escenario tiene rol admin; Thor, Steve y los candidatos no son cuentas públicas', async () => {
+  test('ningún usuario del escenario tiene rol admin; Federico, Santiago y los candidatos no son cuentas públicas', async () => {
     await ejecutarSeedPresentacion({ verbose: false });
     expect(await Usuario.count({ where: { email: OUR_EMAILS, rol: 'admin' } })).toBe(0);
 
@@ -218,7 +230,7 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     const usuarios = await Usuario.findAll({ where: { email: OUR_EMAILS }, attributes: ['id', 'email', 'rol'] });
     const idDe = (email) => usuarios.find((u) => u.email === email).id;
     const admin = idDe(EMP_ADMIN.email);
-    const tony = idDe(RECLUTA.email);
+    const nicolas = idDe(RECLUTA.email);
     const alumno = idDe(ALUMNO.email);
     const candidatos = usuarios.filter((u) => u.rol !== 'empresa').map((u) => u.id);
     const ids = usuarios.map((u) => u.id);
@@ -230,8 +242,8 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     const pares = new Set(mensajes.map((m) => [m.emisorId, m.receptorId].sort((a, b) => a - b).join('-')));
     const par = (a, b) => [a, b].sort((x, y) => x - y).join('-');
 
-    expect(pares.has(par(admin, tony))).toBe(true);   // chat interno del equipo
-    expect(pares.has(par(tony, alumno))).toBe(true);  // reclutador ↔ alumno demo
+    expect(pares.has(par(admin, nicolas))).toBe(true);   // chat interno del equipo
+    expect(pares.has(par(nicolas, alumno))).toBe(true);  // reclutador ↔ alumno demo
     for (const c of candidatos) expect(pares.has(par(admin, c))).toBe(false);
 
     // Cada conversación sembrada pasa la MISMA regla que aplica producción.
@@ -247,8 +259,8 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
   test('notificaciones: "Nueva postulación recibida" va a los reclutadores, nunca al admin_empresa', async () => {
     await ejecutarSeedPresentacion({ verbose: false });
     const admin = await Usuario.findOne({ where: { email: EMP_ADMIN.email } });
-    const tony = await Usuario.findOne({ where: { email: RECLUTA.email } });
-    const thor = await Usuario.findOne({ where: { email: RECLUTA_2.email } });
+    const nicolas = await Usuario.findOne({ where: { email: RECLUTA.email } });
+    const federico = await Usuario.findOne({ where: { email: RECLUTA_2.email } });
     const alumno = await Usuario.findOne({ where: { email: ALUMNO.email } });
 
     const deAdmin = await Notificacion.findAll({ where: { usuarioId: admin.id } });
@@ -259,12 +271,12 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     expect(deAdmin.some((n) => /rechazada/i.test(n.titulo))).toBe(true);
     expect(deAdmin.some((n) => n.accionURL === '/empresa/equipo')).toBe(true);
 
-    for (const reclutador of [tony, thor]) {
+    for (const reclutador of [nicolas, federico]) {
       const propias = await Notificacion.findAll({ where: { usuarioId: reclutador.id } });
       expect(propias.some((n) => n.titulo === 'Nueva postulación recibida')).toBe(true);
       expect(propias.length).toBeLessThanOrEqual(10); // cantidad razonable, sin ruido
     }
-    expect(await Notificacion.count({ where: { usuarioId: thor.id, titulo: 'Se te asignó una oferta' } })).toBe(1);
+    expect(await Notificacion.count({ where: { usuarioId: federico.id, titulo: 'Se te asignó una oferta' } })).toBe(1);
 
     // Alumno: mezcla de leídas y no leídas.
     const deAlumno = await Notificacion.findAll({ where: { usuarioId: alumno.id } });
@@ -272,10 +284,10 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     expect(deAlumno.some((n) => !n.leida)).toBe(true);
   });
 
-  test('alumno demo (Peter Parker): contratado solo en Frontend (de Tony); Backend en revisión y UX/UI no seleccionado', async () => {
+  test('alumno demo (Tomás González): contratado solo en Frontend (de Nicolás); Backend en revisión y UX/UI no seleccionado', async () => {
     await ejecutarSeedPresentacion({ verbose: false });
     const alumno = await Usuario.findOne({ where: { email: ALUMNO.email } });
-    const tony = await Usuario.findOne({ where: { email: RECLUTA.email } });
+    const nicolas = await Usuario.findOne({ where: { email: RECLUTA.email } });
     const postulaciones = await Postulacion.findAll({
       where: { usuarioId: alumno.id },
       attributes: ['id', 'estado'],
@@ -287,15 +299,17 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
       'Pasante en Desarrollo Backend (Node.js)': 'en_revision',
       'Pasante en Diseño UX/UI': 'rechazado',
     });
-    const steve = await Usuario.findOne({ where: { email: RECLUTA_3.email } });
+    const santiago = await Usuario.findOne({ where: { email: RECLUTA_3.email } });
     const responsableDe = Object.fromEntries(postulaciones.map((p) => [p.oferta.titulo, p.oferta.creadaPorUsuarioId]));
     expect(responsableDe).toEqual({
-      [HISTORIA_PRINCIPAL.ofertaTitulo]: tony.id,
-      'Pasante en Desarrollo Backend (Node.js)': tony.id,
-      'Pasante en Diseño UX/UI': steve.id,
+      [HISTORIA_PRINCIPAL.ofertaTitulo]: nicolas.id,
+      'Pasante en Desarrollo Backend (Node.js)': nicolas.id,
+      'Pasante en Diseño UX/UI': santiago.id,
     });
-    expect(`${alumno.nombre} ${alumno.apellido}`).toBe('Peter Parker');
-    expect(alumno.fotoPerfil).toBeNull();
+    expect(`${alumno.nombre} ${alumno.apellido}`).toBe('Tomás González');
+    // Foto de perfil sincronizada entre Usuario y Perfil (navbar, perfil, chats).
+    expect(alumno.fotoPerfil).toBe(ALUMNO.foto);
+    expect((await Perfil.findOne({ where: { usuarioId: alumno.id } })).fotoPerfil).toBe(ALUMNO.foto);
 
     const frontend = postulaciones.find((p) => p.oferta.titulo === HISTORIA_PRINCIPAL.ofertaTitulo);
     const historial = await PostulacionHistorialEstado.findAll({
@@ -304,7 +318,7 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     expect(historial.map((h) => h.estadoNuevo)).toEqual(HISTORIA_PRINCIPAL.cadena);
   });
 
-  test('postulaciones de S.H.I.E.L.D.: el embudo usa los 5 estados y el historial termina en el estado actual', async () => {
+  test('postulaciones de NovaBridge: el embudo usa los 5 estados y el historial termina en el estado actual', async () => {
     await ejecutarSeedPresentacion({ verbose: false });
     const empresa = await Empresa.findOne({ where: { razonSocial: RAZON_SOCIAL } });
     const ofertas = await Oferta.findAll({ where: { empresaId: empresa.id }, attributes: ['id', 'estadoModeracion', 'creadaPorUsuarioId'] });
@@ -412,7 +426,7 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
 
   // ── Candidatos sintéticos (autocontenido: no depende de ningún otro seed) ──
 
-  test('crea exactamente 10 candidatos sintéticos @demo.invalid (sin duplicar a Peter), cada uno con Perfil y sin foto', async () => {
+  test('crea exactamente 10 candidatos sintéticos @demo.invalid (sin duplicar a Tomás), cada uno con Perfil y foto sincronizada', async () => {
     await ejecutarSeedPresentacion({ verbose: false });
 
     const candidatos = await Usuario.findAll({
@@ -425,11 +439,15 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     for (const c of candidatos) {
       expect(c.email).toMatch(/^[a-z.]+@demo\.invalid$/);
       expect(['alumno', 'egresado']).toContain(c.rol);
-      expect(c.fotoPerfil).toBeNull(); // sin fotos de terceros: fallback de iniciales
+      // Foto asignada explícitamente a esa identidad (CANDIDATOS_SINTETICOS).
+      expect(c.fotoPerfil).toBe(CANDIDATOS_SINTETICOS.find((x) => x.email === c.email).foto);
     }
 
-    const perfiles = await Perfil.count({ where: { usuarioId: candidatos.map((c) => c.id) } });
-    expect(perfiles).toBe(10);
+    const perfiles = await Perfil.findAll({ where: { usuarioId: candidatos.map((c) => c.id) }, attributes: ['usuarioId', 'fotoPerfil'] });
+    expect(perfiles).toHaveLength(10);
+    for (const p of perfiles) {
+      expect(p.fotoPerfil).toBe(candidatos.find((c) => c.id === p.usuarioId).fotoPerfil);
+    }
   });
 
   test('los candidatos sintéticos NO aparecen en GET /api/demo/status', async () => {
@@ -464,7 +482,7 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
 
   test('limpia el escenario ANTERIOR (Delta + Lucía + candidatoNN) por identificadores exactos, sin tocar una homónima', async () => {
     await ejecutarSeedPresentacion({ verbose: false });
-    // Se simula una base vieja: el S.H.I.E.L.D. actual se reemplaza por la
+    // Se simula una base vieja: la NovaBridge actual se reemplaza por la
     // Delta del seed anterior (mismo CUIT ficticio) con sus usuarios.
     await (await Empresa.findOne({ where: { razonSocial: RAZON_SOCIAL } })).destroy({ force: true });
     const hash = await bcrypt.hash('x-no-importa', 4);
@@ -472,7 +490,7 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     await Empresa.create({ razonSocial: 'Delta Innovación IT', cuit: EMPRESA_CUIT, estadoAprobacion: 'aprobada' });
     const [emailLucia, emailCandidato] = LEGACY_PRESENTACION.emails;
     await Usuario.create({ ...base, rol: 'empresa', nombre: 'Lucía', apellido: 'Ferrari', email: emailLucia });
-    await Usuario.create({ ...base, rol: 'alumno', nombre: 'Sofía', apellido: 'Ramírez', email: emailCandidato });
+    await Usuario.create({ ...base, rol: 'alumno', nombre: 'Ana', apellido: 'Ríos', email: emailCandidato });
     // Una homónima creada a mano (otro CUIT) NO es del seed: no se toca.
     const homonima = await Empresa.create({ razonSocial: 'Delta Innovación IT', cuit: '30999999991', estadoAprobacion: 'aprobada' });
 
@@ -485,7 +503,7 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     await homonima.destroy({ force: true });
   });
 
-  test('CUIT de la demo formalmente válido; una S.H.I.E.L.D. con el CUIT viejo se limpia (sin duplicados)', async () => {
+  test('CUIT de la demo formalmente válido; una NovaBridge con el CUIT viejo se limpia (sin duplicados)', async () => {
     expect(esCuitValido(EMPRESA_CUIT)).toBe(true);
     await ejecutarSeedPresentacion({ verbose: false });
     // Base vieja: la empresa demo todavía con el CUIT anterior (sin dígito verificador válido).
@@ -511,5 +529,102 @@ describe('seedPresentacion — escenario dirigido (3 cuentas públicas)', () => 
     const ofertas = await Oferta.findAll({ where: { empresaId: empresa.id }, attributes: ['id'] });
     const total = await Postulacion.count({ where: { ofertaId: ofertas.map((o) => o.id) } });
     expect(total).toBe(16);
+  });
+
+  // ── Identidad visual y migración desde el elenco anterior ──────────────────
+
+  test('identidad visual: cada persona con cuenta tiene una foto distinta, del catálogo y coherente con su nombre', async () => {
+    await ejecutarSeedPresentacion({ verbose: false });
+    const usuarios = await Usuario.findAll({ where: { email: OUR_EMAILS }, attributes: ['id', 'email', 'nombre', 'rol', 'fotoPerfil'] });
+    expect(usuarios).toHaveLength(OUR_EMAILS.length); // 15
+
+    for (const u of usuarios) {
+      const r = parsearRetrato(u.fotoPerfil);
+      expect(r).not.toBeNull();
+      // Asignación explícita por nombre de pila, nunca inferida de la imagen.
+      expect(r.genero).toBe(generoDeNombre(u.nombre));
+    }
+    const fotos = usuarios.map((u) => u.fotoPerfil);
+    expect(new Set(fotos).size).toBe(fotos.length);
+    expect(new Set(fotos)).toEqual(new Set(RETRATOS_ELENCO));
+
+    // Alumnos y egresados: la misma URL en Usuario y Perfil.
+    const alumnos = usuarios.filter((u) => u.rol === 'alumno' || u.rol === 'egresado');
+    const perfiles = await Perfil.findAll({ where: { usuarioId: alumnos.map((u) => u.id) }, attributes: ['usuarioId', 'fotoPerfil'] });
+    expect(perfiles).toHaveLength(alumnos.length);
+    for (const p of perfiles) {
+      expect(p.fotoPerfil).toBe(alumnos.find((u) => u.id === p.usuarioId).fotoPerfil);
+    }
+    // Ninguna fila Archivo por las fotos (son URLs externas, no uploads).
+    expect(await Archivo.count({ where: { usuarioPropietarioId: usuarios.map((u) => u.id) } })).toBe(0);
+  });
+
+  test('determinístico: volver a sembrar conserva la foto de cada identidad y el logo', async () => {
+    await ejecutarSeedPresentacion({ verbose: false });
+    const leer = async () => Object.fromEntries((await Usuario.findAll({
+      where: { email: OUR_EMAILS }, attributes: ['email', 'fotoPerfil'],
+    })).map((u) => [u.email, u.fotoPerfil]));
+    const antes = await leer();
+    await ejecutarSeedPresentacion({ verbose: false });
+    expect(await leer()).toEqual(antes);
+    expect((await Empresa.findOne({ where: { razonSocial: RAZON_SOCIAL } })).logo).toBe(LOGO_EMPRESA_URL);
+  });
+
+  test('sin referencias al elenco anterior en ningún dato visible del escenario', async () => {
+    await ejecutarSeedPresentacion({ verbose: false });
+    const VIEJOS = /Tony|Stark|Peter|Parker|Nick\b|Fury|Thor\b|Odinson|Steve\b|Rogers|Wilson|Bishop|Miles\b|America\b|Riri|Williams|Shuri|Cassie|Lang\b|Maximoff|Harley|Keener|Tommy|Kamala|Khan\b|S\.H\.I\.E\.L\.D|shield/i;
+
+    const usuarios = await Usuario.findAll({ where: { email: OUR_EMAILS }, raw: true });
+    const ids = usuarios.map((u) => u.id);
+    const empresa = await Empresa.findOne({ where: { razonSocial: RAZON_SOCIAL }, raw: true });
+    const ofertas = await Oferta.findAll({ where: { empresaId: empresa.id }, raw: true });
+    const visibles = [
+      usuarios,
+      [empresa],
+      ofertas,
+      await Perfil.findAll({ where: { usuarioId: ids }, raw: true }),
+      await Postulacion.findAll({ where: { ofertaId: ofertas.map((o) => o.id) }, raw: true }),
+      await Mensaje.findAll({ where: { [Op.or]: [{ emisorId: ids }, { receptorId: ids }] }, raw: true }),
+      await Notificacion.findAll({ where: { usuarioId: ids }, raw: true }),
+      await SolicitudReclutador.findAll({ where: { empresaId: empresa.id }, raw: true }),
+      await ActivityLog.findAll({ where: { usuarioId: ids }, raw: true }),
+    ].flat();
+    expect(visibles.length).toBeGreaterThan(50);
+    const conReferencias = visibles.map((f) => JSON.stringify(f)).filter((t) => VIEJOS.test(t));
+    expect(conReferencias).toEqual([]);
+  });
+
+  test('migra una base con el escenario S.H.I.E.L.D.: sin duplicados y sin tocar cuentas reales homónimas', async () => {
+    await ejecutarSeedPresentacion({ verbose: false });
+    // Base vieja: la empresa demo con la razón social anterior (mismo CUIT del
+    // seed) y cuentas del elenco anterior con sus emails exactos.
+    await Empresa.update({ razonSocial: 'S.H.I.E.L.D.' }, { where: { razonSocial: RAZON_SOCIAL, cuit: EMPRESA_CUIT } });
+    const hash = await bcrypt.hash('x-no-importa', 4);
+    const base = { password: hash, activo: true, habilitado: true };
+    await Usuario.create({ ...base, rol: 'empresa', nombre: 'Thor', apellido: 'Odinson', email: 'thor.odinson@demo.invalid' });
+    await Usuario.create({ ...base, rol: 'alumno', nombre: 'Kate', apellido: 'Bishop', email: 'kate.bishop@demo.invalid' });
+    // Cuenta REAL (fuera del namespace del seed) con un nombre del elenco viejo:
+    // la limpieza nunca va por nombre ni por patrón, así que no se toca.
+    const real = await Usuario.create({ ...base, rol: 'alumno', nombre: 'Peter', apellido: 'Parker', email: 'peter.parker.real@example.com' });
+    idsUsuariosAjenos.push(real.id);
+
+    await ejecutarSeedPresentacion({ verbose: false });
+
+    expect(await Empresa.count({ where: { razonSocial: 'S.H.I.E.L.D.' }, paranoid: false })).toBe(0);
+    expect(await Empresa.count({ where: { cuit: EMPRESA_CUIT }, paranoid: false })).toBe(1);
+    expect(await Usuario.count({ where: { email: ['thor.odinson@demo.invalid', 'kate.bishop@demo.invalid'] }, paranoid: false })).toBe(0);
+    for (const email of OUR_EMAILS) expect(await Usuario.count({ where: { email } })).toBe(1);
+    const intacta = await Usuario.findByPk(real.id);
+    expect(intacta).not.toBeNull();
+    expect(`${intacta.nombre} ${intacta.apellido}`).toBe('Peter Parker');
+    expect(intacta.fotoPerfil).toBeNull();
+  });
+
+  test('las 3 cuentas públicas siguen funcionando con la contraseña demo', async () => {
+    await ejecutarSeedPresentacion({ verbose: false });
+    for (const cuenta of [EMP_ADMIN, RECLUTA, ALUMNO]) {
+      const token = await loginYObtenerToken(cuenta.email, 'Demo1234!');
+      expect(typeof token).toBe('string');
+    }
   });
 });

@@ -25,7 +25,7 @@ const nombrePersona = (usuario) => `${usuario?.nombre ?? ''} ${usuario?.apellido
  * Título y subtítulo del interlocutor para el encabezado de la conversación:
  *   admin_empresa → "Delta Innovación IT" / "Responsable: Carolina Méndez"
  *   reclutador    → "Diego Herrera" / "Reclutador · Delta Innovación IT"
- *   alumno/egr.   → "Peter Parker" / "Alumno · peter@…"
+ *   alumno/egr.   → "Tomás González" / "Alumno · tomas@…"
  *   resto         → nombre / email (si vino)
  */
 export function displayEncabezado(usuario) {

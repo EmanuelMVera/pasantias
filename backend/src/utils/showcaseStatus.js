@@ -15,11 +15,15 @@
  *     termina en el estado actual;
  *   - ningún usuario con rol admin en los namespaces ficticios;
  *   - hay empresas de confianza y ofertas de publicación automática;
- *   - el ELENCO (S.H.I.E.L.D., Nick Fury, Tony / Thor / Steve, Sam Wilson
- *     pendiente, Peter Parker) y la HISTORIA PRINCIPAL (Tony → Frontend → Peter → contratado)
+ *   - el ELENCO (NovaBridge Soluciones IT, Marcelo Fernández, Nicolás /
+ *     Federico / Santiago, Sebastián Torres pendiente, Tomás González) y la
+ *     HISTORIA PRINCIPAL (Nicolás → Frontend → Tomás → contratado)
  *     está completa: responsable, estado, historial en orden, chat posterior a
- *     la entrevista, Peter sin notas internas, y los 3 reclutadores con trabajo propio
- *     (revisarElenco / revisarHistoriaPrincipal).
+ *     la entrevista, Tomás sin notas internas, y los 3 reclutadores con trabajo propio
+ *     (revisarElenco / revisarHistoriaPrincipal);
+ *   - la IDENTIDAD VISUAL: toda persona ficticia con foto (sincronizada entre
+ *     Usuario y Perfil en alumnos/egresados) y toda empresa ficticia con logo
+ *     (revisarIdentidadVisual).
  *
  * Uso:
  *   npm run db:seed:showcase:status
@@ -37,7 +41,7 @@
 require('dotenv').config({ path: require('path').join(__dirname, '../../.env') });
 const { Op } = require('sequelize');
 const {
-  sequelize, Usuario, Empresa, EmpresaUsuario, Oferta, Postulacion,
+  sequelize, Usuario, Perfil, Empresa, EmpresaUsuario, Oferta, Postulacion,
   PostulacionHistorialEstado, Mensaje, Notificacion, SolicitudReclutador,
 } = require('../models');
 const {
@@ -141,6 +145,32 @@ const notifsNuevaPostulacion = (userIds) => (userIds.length
 const nombreDe = (u) => `${u.nombre} ${u.apellido ?? ''}`.trim();
 
 /**
+ * Identidad visual de un dataset ficticio (ver demoIdentidad.js): toda
+ * persona con foto, la foto de alumnos/egresados igual en Usuario y Perfil
+ * (navbar, perfil, chats y listados muestran lo mismo) y toda empresa con
+ * logo. Solo SELECT.
+ *
+ * @param {Array} usuarios  [{ id, rol, fotoPerfil }]
+ * @param {Array} empresas  [{ logo }]
+ */
+async function revisarIdentidadVisual({ check, etiqueta, usuarios, empresas }) {
+  const conFoto = usuarios.filter((u) => u.fotoPerfil).length;
+  check(conFoto === usuarios.length, `${etiqueta}: personas con foto de perfil: ${conFoto}/${usuarios.length}`);
+
+  const alumnos = usuarios.filter((u) => u.rol === 'alumno' || u.rol === 'egresado');
+  const perfiles = alumnos.length
+    ? await Perfil.findAll({ where: { usuarioId: { [Op.in]: alumnos.map((u) => u.id) } }, attributes: ['usuarioId', 'fotoPerfil'], raw: true })
+    : [];
+  const fotoPerfil = new Map(perfiles.map((p) => [p.usuarioId, p.fotoPerfil]));
+  const sincronizados = alumnos.filter((u) => u.fotoPerfil && fotoPerfil.get(u.id) === u.fotoPerfil).length;
+  check(sincronizados === alumnos.length,
+    `${etiqueta}: alumnos/egresados con la misma foto en Usuario y Perfil: ${sincronizados}/${alumnos.length}`);
+
+  const conLogo = empresas.filter((x) => x.logo).length;
+  check(conLogo === empresas.length, `${etiqueta}: empresas con logo: ${conLogo}/${empresas.length}`);
+}
+
+/**
  * Elenco del escenario dirigido: empresa, administrador, los 3 reclutadores,
  * la solicitud pendiente y el alumno principal — por email + nombre + relación,
  * nunca por id. Solo SELECT/COUNT.
@@ -178,30 +208,30 @@ async function revisarElenco({ check, empresa, membresias, usuarios }) {
 
 /**
  * Historia principal de la demo (HISTORIA_PRINCIPAL en seedPresentacion.js):
- * Tony → Frontend → Peter → contratado. Checks semánticos, no solo conteos.
+ * Nicolás → Frontend → Tomás → contratado. Checks semánticos, no solo conteos.
  * Solo SELECT/COUNT (y una llamada pura a formatearPostulacionAlumno).
  */
 async function revisarHistoriaPrincipal({ check, empresa, ofertas, postulaciones, ids }) {
-  const { tonyId, thorId, steveId, alumnoId, adminId } = ids;
-  const TONY = nombreDe(RECLUTA);
-  const PETER = nombreDe(ALUMNO);
+  const { nicolasId, federicoId, santiagoId, alumnoId, adminId } = ids;
+  const NICOLAS = nombreDe(RECLUTA);
+  const TOMAS = nombreDe(ALUMNO);
 
-  const deTony = ofertas.filter((o) => o.creadaPorUsuarioId === tonyId);
-  check(deTony.length > 0, `${TONY}: ${deTony.length} oferta/s a su cargo`);
+  const deNicolas = ofertas.filter((o) => o.creadaPorUsuarioId === nicolasId);
+  check(deNicolas.length > 0, `${NICOLAS}: ${deNicolas.length} oferta/s a su cargo`);
 
   const frontend = await Oferta.findOne({
     where: { empresaId: empresa.id, titulo: HISTORIA_PRINCIPAL.ofertaTitulo },
     attributes: ['id', 'creadaPorUsuarioId'],
     raw: true,
   });
-  check(Boolean(frontend) && frontend.creadaPorUsuarioId === tonyId,
-    `Historia: "${HISTORIA_PRINCIPAL.ofertaTitulo}" pertenece a ${TONY}`);
+  check(Boolean(frontend) && frontend.creadaPorUsuarioId === nicolasId,
+    `Historia: "${HISTORIA_PRINCIPAL.ofertaTitulo}" pertenece a ${NICOLAS}`);
 
   const post = frontend && alumnoId
     ? postulaciones.find((p) => p.ofertaId === frontend.id && p.usuarioId === alumnoId)
     : null;
-  check(Boolean(post), `Historia: ${PETER} está postulado a Frontend`);
-  check(post?.estado === 'contratado', `Historia: estado actual de ${PETER} en Frontend = ${post?.estado ?? 'sin postulación'}`);
+  check(Boolean(post), `Historia: ${TOMAS} está postulado a Frontend`);
+  check(post?.estado === 'contratado', `Historia: estado actual de ${TOMAS} en Frontend = ${post?.estado ?? 'sin postulación'}`);
 
   const historial = post
     ? await PostulacionHistorialEstado.findAll({
@@ -215,39 +245,39 @@ async function revisarHistoriaPrincipal({ check, empresa, ofertas, postulaciones
   const encadenado = historial.every((h, i) => (i === 0 ? h.estadoAnterior === null : h.estadoAnterior === cadena[i - 1]));
   const posteriorAPostular = post ? historial.every((h) => new Date(h.createdAt) >= new Date(post.createdAt)) : false;
   check(cadena.join('>') === HISTORIA_PRINCIPAL.cadena.join('>') && encadenado && posteriorAPostular,
-    `Historia: historial de ${PETER}/Frontend = ${cadena.join(' → ') || 'vacío'}`);
+    `Historia: historial de ${TOMAS}/Frontend = ${cadena.join(' → ') || 'vacío'}`);
 
   const entre = (a, b) => (a && b
     ? { [Op.or]: [{ emisorId: a, receptorId: b }, { emisorId: b, receptorId: a }] }
     : null);
-  const tonyPeter = entre(tonyId, alumnoId);
+  const nicolasTomas = entre(nicolasId, alumnoId);
   const contratadoEn = historial.find((h) => h.estadoNuevo === 'contratado')?.createdAt;
-  const [chatTonyPeter, mensajesPosteriores, chatNickTony, chatNickPeter] = await Promise.all([
-    tonyPeter ? Mensaje.count({ where: tonyPeter }) : 0,
-    tonyPeter && contratadoEn
-      ? Mensaje.count({ where: { ...tonyPeter, createdAt: { [Op.gt]: contratadoEn } } })
+  const [chatNicolasTomas, mensajesPosteriores, chatMarceloNicolas, chatMarceloTomas] = await Promise.all([
+    nicolasTomas ? Mensaje.count({ where: nicolasTomas }) : 0,
+    nicolasTomas && contratadoEn
+      ? Mensaje.count({ where: { ...nicolasTomas, createdAt: { [Op.gt]: contratadoEn } } })
       : 0,
-    mensajesEntre([adminId].filter(Boolean), [tonyId].filter(Boolean)),
+    mensajesEntre([adminId].filter(Boolean), [nicolasId].filter(Boolean)),
     mensajesEntre([adminId].filter(Boolean), [alumnoId].filter(Boolean)),
   ]);
-  check(chatTonyPeter > 0, `Historia: chat ${TONY} ↔ ${PETER}: ${chatTonyPeter} mensaje/s`);
-  check(mensajesPosteriores > 0, `Historia: mensajes ${TONY} ↔ ${PETER} posteriores a la entrevista (tras la contratación): ${mensajesPosteriores}`);
-  check(chatNickTony > 0, `Chat interno ${nombreDe(EMP_ADMIN)} ↔ ${TONY}: ${chatNickTony} mensaje/s`);
-  check(chatNickPeter === 0, `Chat ${nombreDe(EMP_ADMIN)} (admin_empresa) ↔ ${PETER}: ${chatNickPeter}`);
+  check(chatNicolasTomas > 0, `Historia: chat ${NICOLAS} ↔ ${TOMAS}: ${chatNicolasTomas} mensaje/s`);
+  check(mensajesPosteriores > 0, `Historia: mensajes ${NICOLAS} ↔ ${TOMAS} posteriores a la entrevista (tras la contratación): ${mensajesPosteriores}`);
+  check(chatMarceloNicolas > 0, `Chat interno ${nombreDe(EMP_ADMIN)} ↔ ${NICOLAS}: ${chatMarceloNicolas} mensaje/s`);
+  check(chatMarceloTomas === 0, `Chat ${nombreDe(EMP_ADMIN)} (admin_empresa) ↔ ${TOMAS}: ${chatMarceloTomas}`);
 
-  const contratacionesPeter = postulaciones.filter((p) => p.usuarioId === alumnoId && p.estado === 'contratado').length;
-  check(contratacionesPeter === 1, `Historia: ${PETER} contratado en una sola oferta: ${contratacionesPeter}`);
+  const contratacionesTomas = postulaciones.filter((p) => p.usuarioId === alumnoId && p.estado === 'contratado').length;
+  check(contratacionesTomas === 1, `Historia: ${TOMAS} contratado en una sola oferta: ${contratacionesTomas}`);
 
-  // Workspace de Tony: trabajo propio suficiente para la demo.
-  const idsTony = new Set(deTony.map((o) => o.id));
-  const candidatosTony = postulaciones.filter((p) => idsTony.has(p.ofertaId)).length;
-  const [notifTony, notifOperativasAdmin] = await Promise.all([
-    tonyId ? notifsNuevaPostulacion([tonyId]) : 0,
+  // Workspace de Nicolás: trabajo propio suficiente para la demo.
+  const idsNicolas = new Set(deNicolas.map((o) => o.id));
+  const candidatosNicolas = postulaciones.filter((p) => idsNicolas.has(p.ofertaId)).length;
+  const [notifNicolas, notifOperativasAdmin] = await Promise.all([
+    nicolasId ? notifsNuevaPostulacion([nicolasId]) : 0,
     adminId ? Notificacion.count({ where: { usuarioId: adminId, tipo: { [Op.in]: ['postulacion', 'estado'] } } }) : 0,
   ]);
-  check(deTony.some((o) => o.estado === 'activa'), `${TONY}: ofertas activas: ${deTony.filter((o) => o.estado === 'activa').length}`);
-  check(candidatosTony > 0, `${TONY}: candidatos en sus ofertas: ${candidatosTony}`);
-  check(notifTony > 0, `${TONY}: notificaciones operativas "nueva postulación": ${notifTony}`);
+  check(deNicolas.some((o) => o.estado === 'activa'), `${NICOLAS}: ofertas activas: ${deNicolas.filter((o) => o.estado === 'activa').length}`);
+  check(candidatosNicolas > 0, `${NICOLAS}: candidatos en sus ofertas: ${candidatosNicolas}`);
+  check(notifNicolas > 0, `${NICOLAS}: notificaciones operativas "nueva postulación": ${notifNicolas}`);
   check(notifOperativasAdmin === 0, `Notificaciones operativas de postulaciones al admin_empresa: ${notifOperativasAdmin}`);
 
   // El alumno nunca recibe la nota interna: ni la vista del alumno la expone,
@@ -268,10 +298,10 @@ async function revisarHistoriaPrincipal({ check, empresa, ofertas, postulaciones
     : [];
   const vistaConNota = delAlumno.filter((p) => 'notasEmpresa' in formatearPostulacionAlumno(p)).length;
   const notifConNota = notifsAlumno.filter((n) => notas.some((t) => `${n.titulo} ${n.mensaje}`.includes(t))).length;
-  check(vistaConNota === 0 && notifConNota === 0, `${PETER} no recibe notas internas (vista: ${vistaConNota}, notificaciones: ${notifConNota})`);
+  check(vistaConNota === 0 && notifConNota === 0, `${TOMAS} no recibe notas internas (vista: ${vistaConNota}, notificaciones: ${notifConNota})`);
 
-  // Thor y Steve conservan sus propios procesos.
-  for (const [cuenta, id] of [[RECLUTA_2, thorId], [RECLUTA_3, steveId]]) {
+  // Federico y Santiago conservan sus propios procesos.
+  for (const [cuenta, id] of [[RECLUTA_2, federicoId], [RECLUTA_3, santiagoId]]) {
     const propias = new Set(ofertas.filter((o) => o.creadaPorUsuarioId === id).map((o) => o.id));
     const candidatos = postulaciones.filter((p) => propias.has(p.ofertaId)).length;
     check(Boolean(id) && propias.size > 0 && candidatos > 0,
@@ -290,7 +320,7 @@ async function diagnosticarPresentacion() {
   }
 
   const usuarios = await Usuario.findAll({
-    where: { email: { [Op.in]: OUR_EMAILS } }, attributes: ['id', 'email', 'rol', 'nombre', 'apellido', 'telefono'], raw: true,
+    where: { email: { [Op.in]: OUR_EMAILS } }, attributes: ['id', 'email', 'rol', 'nombre', 'apellido', 'telefono', 'fotoPerfil'], raw: true,
   });
   const idDe = (email) => usuarios.find((u) => u.email === email)?.id ?? null;
   const adminId = idDe(EMP_ADMIN.email);
@@ -300,7 +330,7 @@ async function diagnosticarPresentacion() {
   const logins = usuarios.filter((u) => LOGIN_EMAILS.includes(u.email)).length;
 
   const empresa = await Empresa.findOne({
-    where: { razonSocial: RAZON_SOCIAL, cuit: EMPRESA_CUIT }, attributes: ['id', 'nivelConfianza'], raw: true,
+    where: { razonSocial: RAZON_SOCIAL, cuit: EMPRESA_CUIT }, attributes: ['id', 'nivelConfianza', 'logo'], raw: true,
   });
   const membresias = await EmpresaUsuario.findAll({
     where: { empresaId: empresa.id }, attributes: ['empresaId', 'usuarioId', 'rolInterno', 'activo'], raw: true,
@@ -393,10 +423,11 @@ async function diagnosticarPresentacion() {
   check(adminsIndebidos === 0, `Usuarios con rol admin en el escenario: ${adminsIndebidos}`);
 
   await revisarElenco({ check, empresa, membresias, usuarios });
+  await revisarIdentidadVisual({ check, etiqueta: 'Presentación', usuarios, empresas: [empresa] });
   await revisarHistoriaPrincipal({
     check, empresa, ofertas, postulaciones,
     ids: {
-      tonyId: idDe(RECLUTA.email), thorId: idDe(RECLUTA_2.email), steveId: idDe(RECLUTA_3.email), alumnoId, adminId,
+      nicolasId: idDe(RECLUTA.email), federicoId: idDe(RECLUTA_2.email), santiagoId: idDe(RECLUTA_3.email), alumnoId, adminId,
     },
   });
 
@@ -409,7 +440,7 @@ async function diagnosticarInstitucional() {
   const { checks, check } = agregador();
 
   const usuarios = await Usuario.findAll({
-    where: { email: { [Op.iLike]: `%@${DOMINIO}` } }, attributes: ['id', 'rol', 'ultimoAcceso', 'telefono'], raw: true,
+    where: { email: { [Op.iLike]: `%@${DOMINIO}` } }, attributes: ['id', 'rol', 'ultimoAcceso', 'telefono', 'fotoPerfil'], raw: true,
   });
   if (usuarios.length === 0) {
     check(false, 'El dataset institucional NO está cargado (npm run db:seed:institucional)');
@@ -418,7 +449,7 @@ async function diagnosticarInstitucional() {
   const userIds = usuarios.map((u) => u.id);
 
   const empresas = await Empresa.findAll({
-    where: { cuit: { [Op.like]: `${CUIT_PREFIJO}%` } }, attributes: ['id', 'nivelConfianza', 'cuit'], raw: true,
+    where: { cuit: { [Op.like]: `${CUIT_PREFIJO}%` } }, attributes: ['id', 'nivelConfianza', 'cuit', 'logo'], raw: true,
   });
   const empresaIds = empresas.map((x) => x.id);
   const confiables = new Set(empresas.filter((x) => x.nivelConfianza === 'confiable').map((x) => x.id));
@@ -503,6 +534,7 @@ async function diagnosticarInstitucional() {
   check(chatAdminAlumnos === 0, `Chat admin_empresa ↔ alumno: ${chatAdminAlumnos}`);
   check(notifAdmin === 0, `Notificación "nueva postulación" al admin_empresa: ${notifAdmin}`);
   check(adminsIndebidos === 0, `Usuarios con rol admin en el dataset: ${adminsIndebidos}`);
+  await revisarIdentidadVisual({ check, etiqueta: 'Institucional', usuarios, empresas });
 
   return { cargado: true, datos, checks };
 }

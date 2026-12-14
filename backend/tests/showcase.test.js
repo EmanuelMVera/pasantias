@@ -187,12 +187,12 @@ describe('showcase — reset y status', () => {
     expect(salida).toMatch(/INSTITUCIONAL/);
     expect(salida).toMatch(/✓ Reclutadores activos: 3/);
     expect(salida).toMatch(/✓ Ofertas sin responsable intencional: 1/);
-    // Elenco e historia principal: Tony → Frontend → Peter → contratado.
+    // Elenco e historia principal: Nicolás → Frontend → Tomás → contratado.
     expect(salida).toMatch(/✓ Empresa demo: S\.H\.I\.E\.L\.D\./);
-    expect(salida).toMatch(/✓ Nick Fury es admin_empresa activo/);
-    expect(salida).toMatch(/✓ Sam Wilson: solicitud de reclutador pendiente/);
-    expect(salida).toMatch(/✓ Historia: estado actual de Peter Parker en Frontend = contratado/);
-    expect(salida).toMatch(/✓ Historia: historial de Peter Parker\/Frontend = en_revision → preseleccionado → entrevista → contratado/);
+    expect(salida).toMatch(/✓ Marcelo Fernández es admin_empresa activo/);
+    expect(salida).toMatch(/✓ Sebastián Torres: solicitud de reclutador pendiente/);
+    expect(salida).toMatch(/✓ Historia: estado actual de Tomás González en Frontend = contratado/);
+    expect(salida).toMatch(/✓ Historia: historial de Tomás González\/Frontend = en_revision → preseleccionado → entrevista → contratado/);
     expect(salida).toMatch(/SHOWCASE COHERENTE/);
     expect(salida).not.toContain('Demo1234!');
     expect(salida).not.toMatch(/\$2[aby]\$/); // ningún hash bcrypt
