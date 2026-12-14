@@ -32,6 +32,7 @@ import Toast from '../../components/ui/Toast';
 import Icon from '../../components/ui/Icon';
 import Paginacion from '../../components/Paginacion/Paginacion';
 import { BrandMark } from '../../components/Brand/Brand';
+import Avatar from '../../components/Avatar/Avatar';
 import UsuarioFormModal from '../../components/UsuarioFormModal/UsuarioFormModal';
 import styles from './AdminUsuariosPage.module.css';
 import { errorTelefonoAR, esEmailValido } from '../../utils/validacion';
@@ -71,6 +72,27 @@ function getRolInfo(u) {
   }
   const badge = ROL_BADGE[u.rol] ?? { label: u.rol, tone: 'gray' };
   return { label: badge.label, sub: '', tone: badge.tone };
+}
+
+/**
+ * Identidad visual de la fila: el admin_empresa se presenta con la razón
+ * social y el logo de su empresa (mismo criterio que Navbar/chat); el resto,
+ * con su foto de perfil. Sin imagen, Avatar cae a la inicial.
+ */
+const AVATAR_ESTILO = {
+  background: 'var(--info-soft)',
+  color: 'var(--info-text)',
+  fontSize: '0.76rem',
+  fontWeight: 800,
+  letterSpacing: '0.5px',
+};
+
+function getIdentidad(u) {
+  const mem = u.membresiasEmpresa?.[0];
+  if (u.rol === 'empresa' && mem?.rolInterno === 'admin_empresa' && mem.empresa?.razonSocial) {
+    return { src: mem.empresa.logo, nombre: mem.empresa.razonSocial, apellido: '', esEmpresa: true };
+  }
+  return { src: u.fotoPerfil, nombre: u.nombre, apellido: u.apellido, esEmpresa: false };
 }
 
 const formatUltimoAcceso = (u) => (
@@ -342,15 +364,20 @@ export default function AdminUsuariosPage() {
                 </tr>
               </thead>
               <tbody>
-                {usuarios.map((u) => (
+                {usuarios.map((u) => {
+                  const ident = getIdentidad(u);
+                  return (
                   <tr key={u.id}>
                     <td>
                       <div className={styles.userCell}>
                         {u.rol === 'admin'
                           ? <BrandMark size={36} className={styles.avatarLogo} />
-                          : <span className={styles.avatar} aria-hidden="true">{u.nombre?.[0]}{u.apellido?.[0]}</span>}
+                          : <Avatar src={ident.src} nombre={ident.nombre} apellido={ident.apellido} size={36} style={AVATAR_ESTILO} />}
                         <div className="cell-break">
-                          <strong className={u.activo ? undefined : styles.nombreInactivo}>{u.nombre} {u.apellido}</strong>
+                          <strong className={u.activo ? undefined : styles.nombreInactivo}>
+                            {ident.esEmpresa ? ident.nombre : `${u.nombre} ${u.apellido}`}
+                          </strong>
+                          {ident.esEmpresa && <small className={styles.sub}>{u.nombre} {u.apellido}</small>}
                           <small className={styles.sub}>{u.email}</small>
                           {u.ubicacion && <small className={styles.sub}>{u.ubicacion}</small>}
                         </div>
@@ -361,7 +388,8 @@ export default function AdminUsuariosPage() {
                     <td className={styles.fecha}>{formatUltimoAcceso(u)}</td>
                     <td>{botonesAccion(u)}</td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </TableResponsive>
           ) : (

@@ -50,7 +50,7 @@ async function listarUsuarios({ rol, activo, q, page = 1, limit = 25, offset = 0
         include: [{
           model: Empresa,
           as: 'empresa',
-          attributes: ['id', 'razonSocial'],
+          attributes: ['id', 'razonSocial', 'logo'],
         }],
       },
       { model: Perfil, as: 'perfil', required: false, attributes: ['legajo'] },
